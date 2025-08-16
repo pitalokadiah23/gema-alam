@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dev_rma_rma_form_inherit" model="ir.ui.view">
+        <field name="name">dev.rma.rma.form.inherit</field>
+        <field name="model">dev.rma.rma</field>
+        <field name="inherit_id" ref="dev_rma.view_dev_rma_rma_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_id']" position="after">
+                <field name="bill_id" options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

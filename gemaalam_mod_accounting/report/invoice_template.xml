@@ -14,5 +14,22 @@
                 </t>
             </xpath>
         </template>
+        <template id="templates_company_details_inherit" inherit_id="general_template.templates_company_details">
+            <xpath expr="//span[@t-esc='o.remarks']" position="after">
+                <br/>
+            </xpath>
+            <xpath expr="//div" position="inside">
+                <t t-if="o.vessel_name">
+                    <strong>Vessel Name: </strong>
+                    <span t-field="o.vessel_name"/>
+                    <br/>
+                </t>
+                <t t-if="o.port_of_discharge">
+                    <strong>Port of Discharge: </strong>
+                    <span t-field="o.port_of_discharge"/>
+                    <br/>
+                </t>
+            </xpath>
+        </template>
     </data>
 </odoo>

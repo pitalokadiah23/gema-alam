@@ -7,6 +7,10 @@
             <xpath expr="//group/div/div/div[@name='col_3']/group[@id='col_3']/div[@class='o_td_label']/label[@for='ref'][2]" position="attributes">
                 <attribute name="string">Invoice Number</attribute>
             </xpath>
+            <xpath expr="//field[@name='payment_reference']" position="after">
+                <field name="port_of_discharge"/>
+                <field name="vessel_name"/>
+            </xpath>
         </field>
     </record>
 
@@ -24,6 +28,17 @@
                         <field name="amt_in_words" readonly="1" force_save="1"/>
                     </div>
                 </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="gemaalam_equip3_accounting_salepurchase_operation_view_move_form_inherit" model="ir.ui.view">
+        <field name="name">gemaalam.equip3.accounting.salepurchase.operation.view.move.form.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="equip3_accounting_salepurchase_operation.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//label[@for='picking_ids']" position="attributes">
+                <attribute name="string">SKSHHK Reference</attribute>
             </xpath>
         </field>
     </record>

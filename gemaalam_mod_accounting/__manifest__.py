@@ -22,14 +22,15 @@
         'dynamic_accounts_report',
         'equip3_accounting_reports',
         'general_template',
+        'equip3_accounting_salepurchase_operation',
         ],
 
     'data': [
         'views/account_move_view.xml',
         'views/account_multipayment_view.xml',
-        #'views/asset.xml',
+        'views/asset.xml',
         'report/invoice_template.xml',
-        #'wizard/equip3_reporting_asset_wizard_view.xml'
+        'wizard/equip3_reporting_asset_wizard_view.xml'
     ],
     'qweb': [
         'static/src/xml/*.xml',

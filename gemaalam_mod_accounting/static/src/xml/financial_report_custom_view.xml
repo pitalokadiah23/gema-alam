@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates id="inherit_custom_dfr_table" xml:space="preserve">
+    <t t-extend="Gemaalamcustom_dfr_table" t-inherit="equip3_accounting_reports.custom_dfr_table" t-inherit-mode="extension" owl="1">
+        <xpath expr="//td[@t-att-style='fr_padding'][.//i[@data-sort='balance']]" position="after">
+            <td t-att-style="fr_padding" class="table_detail_row td_date_to">
+                <b>To Date</b> <i class="fa fa-sort btn btn-sort" data-sort="balance" style="color: darkgrey;" />
+            </td>
+        </xpath>
+
+        <xpath expr="//tr[contains(@class, 'tr_bs_pl')]/t[@t-else='']" position="after">
+            <th class="table_header_row td_date_to">
+            </th>
+        </xpath>
+
+        <xpath expr="//tr[contains(@t-attf-class, 'fr-line collapsed')]" position="inside">
+            <td class="td_date_to" style="padding-top: 5px !important; text-align: right !important; vertical-align: bottom !important;">
+                <t t-esc="a['ytd']" t-att-style="style"/>
+            </td>
+        </xpath>
+
+        <!-- ACCUMULATED LEVEL 2 = -->
+        <xpath expr="//t[@t-if=&quot;a['level'] == 2&quot;]/tr" position="inside">
+            <td class="td_date_to" style="padding-top: 5px !important; text-align: right !important; vertical-align: bottom !important;">
+                <t t-esc="a['ytd']" t-att-style="style"/>
+
+            </td>
+        </xpath>
+
+        <!-- ACCUMULATED LEVEL 2 > -->
+        <xpath expr="//t[@t-if=&quot;a['level'] &gt; 2&quot;]//t[@t-else]/tr" position="inside">
+            <td class="td_date_to" style="padding-top: 5px !important; text-align: right !important; vertical-align: bottom !important;">
+                <t t-esc="a['ytd']" t-att-style="style"/>
+            </td>
+        </xpath>
+    </t>
+    <t t-extend="GemaalamSubSectionFR" t-inherit="equip3_accounting_reports.SubSectionFR" t-inherit-mode="extension" owl="1">
+        <xpath expr="//tr[contains(@class, 'gl-line collapsed')]" position="inside">
+            <td class="table_detail_row fr_padding td_date_to" style="border-bottom: 1px solid; width: 30% !important; text-align:right !important;">
+                <t t-esc="a['ytd']" t-att-style="style"/>
+            </td>
+        </xpath>
+
+        <xpath expr="//tr[@t-att-style='fr_head']" position="inside">
+            <td class="table_detail_row fr_padding td_date_to" style="border-bottom: 1px solid; width: 30% !important; text-align:right !important;">
+                <t t-esc="a['ytd']" t-att-style="style"/>
+            </td>
+        </xpath>
+    </t>
+
+</templates>
+
+<!-- <?xml version="1.0" encoding="utf-8"?>
+<templates id="inherit_custom_dfr_table" xml:space="preserve">
+    <t t-extend="Gemaalamcustom_dfr_table" t-inherit="equip3_accounting_reports.custom_dfr_table" t-inherit-mode="extension" owl="1">
+
+        <xpath expr="//td[@t-att-style='fr_padding'][.//i[@data-sort='balance']]" position="after">
+            <td t-att-style="fr_padding + ';display:none;'" class="table_detail_row td_date_to">
+                <b>To Date</b> <i class="fa fa-sort btn btn-sort" data-sort="balance" style="color: darkgrey;" />
+            </td>
+        </xpath>
+
+        <xpath expr="//tr[contains(@class, 'tr_bs_pl')]/t[@t-else='']" position="after">
+            <th class="table_header_row td_date_to" style="display:none;"></th>
+        </xpath>
+
+        <xpath expr="//tr[contains(@t-attf-class, 'fr-line collapsed')]" position="inside">
+            <td class="td_date_to" style="display:none; padding-top: 5px !important; text-align: right !important; vertical-align: bottom !important;">
+                <t t-esc="currency_symbol + ' 0.00'" t-att-style="style"/>
+            </td>
+        </xpath>
+
+        ACCUMULATED LEVEL 2 =
+        <xpath expr="//t[@t-if=&quot;a['level'] == 2&quot;]/tr" position="inside">
+            <td class="td_date_to" style="display:none; padding-top: 5px !important; text-align: right !important; vertical-align: bottom !important;">
+                <t t-esc="currency_symbol + ' 0.00'" t-att-style="style"/>
+            </td>
+        </xpath>
+
+        ACCUMULATED LEVEL 2 >
+        <xpath expr="//t[@t-if=&quot;a['level'] &gt; 2&quot;]//t[@t-else]/tr" position="inside">
+            <td class="td_date_to" style="display:none; padding-top: 5px !important; text-align: right !important; vertical-align: bottom !important;">
+                <t t-esc="currency_symbol + ' 0.00'" t-att-style="style"/>
+            </td>
+        </xpath>
+    </t>
+
+    <t t-extend="GemaalamSubSectionFR" t-inherit="equip3_accounting_reports.SubSectionFR" t-inherit-mode="extension" owl="1">
+
+        <xpath expr="//tr[contains(@class, 'gl-line collapsed')]" position="inside">
+            <td class="table_detail_row fr_padding td_date_to" style="display:none; border-bottom: 1px solid; width: 30% !important; text-align:right !important;">
+                <t t-esc="currency_symbol + ' 0.00'" t-att-style="style"/>
+            </td>
+        </xpath>
+
+        <xpath expr="//tr[@t-att-style='fr_head']" position="inside">
+            <td class="table_detail_row fr_padding td_date_to" style="display:none; border-bottom: 1px solid; width: 30% !important; text-align:right !important;">
+                <t t-esc="currency_symbol + ' 0.00'" t-att-style="style"/>
+            </td>
+        </xpath>
+
+    </t>
+</templates> -->

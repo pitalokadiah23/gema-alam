@@ -4,6 +4,7 @@
             <xpath expr="." position="inside">
                 <script type="text/javascript" src="/gemaalam_mod_accounting/static/src/js/partner_ledger.js"/>
                 <script type="text/javascript" src="/gemaalam_mod_accounting/static/src/js/ageing.js"/>
+                <script type="text/javascript" src="/gemaalam_mod_accounting/static/src/js/financial_reports_custom.js"/>
             </xpath>
         </template>
     </data>

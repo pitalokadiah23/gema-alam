@@ -15,6 +15,9 @@ class AccountMove(models.Model):
         default=False
     )
 
+    port_of_discharge = fields.Char(string="Port of Discharge")
+    vessel_name = fields.Char(string="Vessel Name")
+
     @api.depends('amount_total', 'invoice_line_ids.price_subtotal', 'is_use_idn_words')
     def _compute_amt_in_words(self):
         for record in self:
