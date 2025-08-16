@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bill_reference,bill.reference,model_bill_reference,,1,1,1,1
+access_bill_voucher_line,bill.voucher.line,model_bill_voucher_line,,1,1,1,1

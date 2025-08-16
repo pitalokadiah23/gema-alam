@@ -1,0 +1,19 @@
+<odoo>
+    <record id="gemaalam_product_form_view_inherit_gemaalam" model="ir.ui.view">
+        <field name="name">gemaalam.product.form.view.inherit.gemaalam</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="equip3_inventory_masterdata.view_product_template_tab_form_new"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_information_new']//group[@name='group_general']/field[@name='company_ids']" position="before">
+                <field name="figure_fields"/>
+                <field name="index_fields"/>
+            </xpath>
+
+            <field name="company_ids" position="before">
+                <field name="figure_fields"/>
+                <field name="index_fields"/>
+            </field>
+
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,18 @@
+<odoo>
+    <data>
+        <template id="template_total_amount_word_inherit" inherit_id="general_template.template_total_amount_word">
+            <xpath expr="//span" position="replace">
+                <t t-if="o.is_use_idn_words">
+                    <span t-attf-style="color: #{text_color or '#000000'};padding-bottom: 5px;">
+                        Amount in words:- <t t-esc="o.amt_in_words"/>
+                    </span>
+                </t>
+                <t t-else="">
+                    <span t-attf-style="color: #{text_color or '#000000'};padding-bottom: 5px;">
+                        Amount in words:- <t t-esc="o.amount_to_text"/>
+                    </span>
+                </t>
+            </xpath>
+        </template>
+    </data>
+</odoo>

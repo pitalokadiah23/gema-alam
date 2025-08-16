@@ -1,0 +1,12 @@
+<odoo>
+    <record id="equip3_accounting_asset_equip3_reporting_asset_wizard_view_form_inherit" model="ir.ui.view">
+        <field name="name">equip3.accounting.asset.equip3.reporting.asset.wizard.view.form.inherit</field>
+        <field name="model">equip3.reporting.asset.wizard</field>
+        <field name="inherit_id" ref="equip3_accounting_asset.equip3_reporting_asset_wizard_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='year']" position="after">
+                <field name="report_month"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,30 @@
+<odoo>
+    <record id="gemaalam_equip3_accounting_masterdata_view_move_form_inherit_accounting_masterdata_inherit" model="ir.ui.view">
+        <field name="name">gemaalam.equip3.accounting.masterdata.view.move.form.inherit.accounting.masterdata.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="equip3_accounting_masterdata.view_move_form_inherit_accounting_masterdata"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group/div/div/div[@name='col_3']/group[@id='col_3']/div[@class='o_td_label']/label[@for='ref'][2]" position="attributes">
+                <attribute name="string">Invoice Number</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="gemaalam_account_view_move_form_inherit" model="ir.ui.view">
+        <field name="name">gemaalam.account.view.move.form.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='narration']" position="before">
+                <group>
+                    <field name="is_use_idn_words"/>
+
+                    <div class="o_td_label" colspan="2">
+                        <label for="amt_in_words" string="Amount in Words" force_save="1"/>
+                        <field name="amt_in_words" readonly="1" force_save="1"/>
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

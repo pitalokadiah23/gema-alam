@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates id="gemaalam_partner_ledger_template" xml:space="preserve">
+    <t t-extend="GemaalamSubSectionPL" t-inherit="equip3_accounting_reports.SubSectionPL" t-inherit-mode="extension" owl="1">
+        <xpath expr="//th[i[@data-sort='move_name']]" position="after">
+            <th style="text-align:left;">
+                Invoice Number <i class="fa fa-sort btn btn-sort-line" data-sort="lref" style="color: darkgrey;" />
+            </th>
+        </xpath>
+        <xpath expr="//tbody" position="replace">
+            <tbody>
+                <t t-foreach="account_data" t-as="account_line">
+
+                    <t t-set="style" t-value="'text-align:right;'"/>
+                    <t t-set="styleleft" t-value="'text-align:left;'"/>
+                    <tr>
+                        <td>
+                            <t t-if="account_line.ldate">
+                                <div class="dropdown dropdown-toggle">
+                                    <a data-toggle="dropdown" href="#">
+                                        <span class="caret"></span>
+                                        <span>
+                                            <t t-esc="account_line.ldate"/>
+                                        </span>
+                                    </a>
+                                    <ul class="dropdown-menu" role="menu" aria-labelledby="dropdownMenu">
+                                        <li>
+                                            <a class="view-account-move" tabindex="-1" href="#"
+                                               t-att-data-move-id="account_line.move_id">
+                                                View Source move
+
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </t>
+                        </td>
+                        <td>
+                            <t t-esc="account_line.lcode"/>
+
+                        </td>
+                        <td>
+                            <span>
+                                <t t-esc="account_line.account_name"/>
+                            </span>
+                        </td>
+                        <td t-att-style="styleleft">
+                            <t t-esc="account_line.move_name"/>
+                        </td>
+                        <td t-att-style="styleleft">
+                            <t t-esc="account_line.lref"/>
+                        </td>
+                        <td t-att-style="styleleft">
+                            <t t-esc="account_line.lname"/>
+                        </td>
+                        <t t-if="account_line.currency_position == 'before'">
+                            <td t-att-style="style" class="amt">
+                                <t t-raw="account_line.currency_code"/>
+                                <t t-raw="account_line.debit"/>
+
+                            </td>
+                            <td t-att-style="style" class="amt">
+                                <t t-raw="account_line.currency_code"/>
+                                <t t-raw="account_line.credit"/>
+
+                            </td>
+                            <td t-att-style="style" class="amt">
+                                <t t-raw="account_line.currency_code"/>
+                                <t t-raw="account_line.balance"/>
+
+                            </td>
+
+                        </t>
+                        <t t-else="">
+                            <td t-att-style="style" class="amt">
+                                <t t-raw="account_line.debit"/>
+                                <t t-raw="account_line.currency_code"/>
+                            </td>
+                            <td t-att-style="style" class="amt">
+                                <t t-raw="account_line.credit"/>
+                                <t t-raw="account_line.currency_code"/>
+                            </td>
+                            <td t-att-style="style" class="amt">
+                                <t t-raw="account_line.balance"/>
+                                <t t-raw="account_line.currency_code"/>
+                            </td>
+
+                        </t>
+
+                    </tr>
+                </t>
+            </tbody>
+        </xpath>
+    </t>
+</templates>

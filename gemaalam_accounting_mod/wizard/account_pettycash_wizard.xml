@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="gemaalam_inherit_account_pettycash_voucher_wizard" model="ir.ui.view">
+        <field name="name">account.pettycash.voucher.wizard.view.form.inherit</field>
+        <field name="model">account.pettycash.voucher.wizard</field>
+        <field name="inherit_id" ref="equip3_accounting_pettycash.account_petty_cash_voucher_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ba_ca_journal_id']" position="attributes">
+                <attribute name="readonly">0</attribute>
+                <attribute name="required">1</attribute>
+                <attribute name="attrs">{'readonly': [('state', '!=', 'draft')]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='fund']" position="attributes">
+                <attribute name="required">0</attribute>
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='payment_reference']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='ba_ca_journal_id']" position="before">
+                <field name="bill_reference_id" required="1" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                <field name="bill_id" attrs="{'required': [('is_reimburse', '!=', True)], 'readonly': [('state', '!=', 'draft')]}"/>
+                <field name="is_reimburse" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='ba_ca_journal_id']" position="after">
+                <field name="total_amount" invisible="1"/>
+                <field name="bill_amount"/>
+            </xpath>
+            <xpath expr="//field[@name='voucher_line']/tree/field[@name='name']" position="attributes">
+                <attribute name="required">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='voucher_line']/tree/field[@name='analytic_group_ids']" position="attributes">
+                <attribute name="domain">[('company_id', '=', company_id)]</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="equip3_accounting_pettycash.action_petty_cash_voucher" model="ir.actions.act_window">
+        <field name="name">Voucher</field>
+    </record>
+
+    <menuitem
+        id="equip3_accounting_pettycash.menu_petty_cash_voucher"
+        name="Voucher"
+        parent="equip3_accounting_pettycash.menu_petty_cash"
+        action="equip3_accounting_pettycash.action_petty_cash_voucher"
+        sequence="4"/>
+    
+    <menuitem id="equip3_accounting_pettycash.menu_petty_cash"
+        name="Voucher"
+        web_icon="equip3_accounting_pettycash,static/description/petty-cash.png"
+        sequence="40"/>
+    
+    
+</odoo>

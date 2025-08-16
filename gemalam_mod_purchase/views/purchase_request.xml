@@ -1,0 +1,52 @@
+<odoo>
+    <record id="gemaalam_view_purchase_request_form_gemaalam" model="ir.ui.view">
+        <field name="name">gemaalam.view.purchase.request.form.gemaalam</field>
+        <field name="model">purchase.request</field>
+        <field name="inherit_id" ref="purchase_request.view_purchase_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='description']" position="before">
+                <field name="asset_category" attrs="{'invisible': [('is_assets_orders', '=', False)]}"/>
+                <field name="is_assets_orders" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='product_qty']" position="after">
+                <field name="is_assets_orders" invisible="1"/>
+                <field name="figure_fields" />
+                <field name="index_fields"/>
+                <field name="asset_category" attrs="{'invisible': [('is_assets_orders', '=', False),('product_id', '=', False)]}"/>
+                <field name="asset_item_id" attrs="{'invisible': [('is_assets_orders', '=', False),('product_id', '=', False)]}" />
+                <field name="asset_model" attrs="{'invisible': [('is_assets_orders', '=', False),('product_id', '=', False)]}" />
+                <field name="asset_engine_number" attrs="{'invisible': [('is_assets_orders', '=', False),('product_id', '=', False)]}"/>
+                <field name="asset_code" attrs="{'invisible': [('is_assets_orders', '=', False),('product_id', '=', False)]}"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <record id="gemaalam_view_purchase_order_form_gemaalam" model="ir.ui.view">
+        <field name="name">gemaalam.view.purchase.order.form.gemaalam</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/tree/field[@name='name']" position="after">
+                <field name="figure_fields" />
+                <field name="index_fields"/>
+                <field name="pr_quantity"/>
+                <field name="source_doc_fields"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_form_inherit_source_document" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.source.document</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <!-- Locate the tree view inside move_ids_without_package -->
+            <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_id']" position="after">
+                <!-- Add your custom fields here -->
+                <field name="source_document_fields"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

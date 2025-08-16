@@ -1,0 +1,38 @@
+{
+    'name': "Gemaalam Inventory Modifier",
+
+    'summary': """
+        Inventory module modification for Gemaalam Project""",
+
+    'description': """
+        Inventory module modification for Gemaalam Project
+    """,
+
+    'author': "Hashmicro/Raehan",
+    'website': "http://www.yourcompany.com",
+
+    'category': 'Uncategorized',
+    'version': '0.1',
+
+    'depends': [
+        'purchase',
+        'product',
+        'stock',
+        'equip3_general_features',
+        'equip3_inventory_masterdata',
+        'equip3_inventory_operation',
+        'equip3_accounting_masterdata',
+        'equip3_accounting_salepurchase_operation',
+        ],
+
+    'data': [
+        'views/template_product.xml',
+        'views/stock_picking_views.xml',
+        'views/internal_transfer.xml',
+        'views/account_move.xml',
+    ],
+    'qweb': [
+    ],
+
+    'demo': [],
+}

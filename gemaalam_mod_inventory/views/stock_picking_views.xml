@@ -1,0 +1,30 @@
+<odoo>
+    <record id="gemaalam_stock_picking_form_view_inherit_gemaalam" model="ir.ui.view">
+        <field name="name">gemaalam.stock.picking.form.view.inherit.gemaalam</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="equip3_inventory_operation.inherit_stock_picking_form_view_operation"/>
+        <field name="arch" type="xml">
+
+        <xpath expr="//group[@name='group_body_picking3']/field[@name='remarks_order']" position="after">
+            <!-- Add your custom fields here -->
+            <field name="delivery_order_fields"/>
+        </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_picking_form_inherit" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <!-- Locate the tree view inside move_ids_without_package -->
+            <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_id']" position="after">
+                <!-- Add your custom fields here -->
+                <field name="index_fields"/>
+                <field name="figure_fields"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

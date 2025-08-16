@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_bill_reference_tree" model="ir.ui.view">
+        <field name="name">bill.reference.tree</field>
+        <field name="model">bill.reference</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="cost_group" />
+                <field name="request_type" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_bill_reference_form" model="ir.ui.view">
+        <field name="name">bill.reference.form</field>
+        <field name="model">bill.reference</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="cost_group" required="1"/>
+                        </group>
+                        <group>
+                            <field name="request_type" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bill_reference" model="ir.actions.act_window">
+        <field name="name">Reference</field>
+        <field name="res_model">bill.reference</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_bill_reference" name="Reference"
+        parent="account.account_account_menu"
+        action="action_bill_reference"
+        sequence="-1" />
+    
+    
+</odoo>

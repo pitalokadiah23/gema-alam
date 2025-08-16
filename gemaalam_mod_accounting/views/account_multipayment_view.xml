@@ -1,0 +1,12 @@
+<odoo>
+    <record id="gemaalam_equip3_accounting_operation_view_account_multipayment_form_inherit" model="ir.ui.view">
+        <field name="name">gemaalam.equip3.accounting.operation.view.account.multipayment.form.inherit</field>
+        <field name="model">account.multipayment</field>
+        <field name="inherit_id" ref="equip3_accounting_operation.view_account_multipayment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_credit_ids']/tree/field[@name='invoice_id']" position="after">
+                <field name="ref" readonly="1" force_save="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,117 @@
+<templates>
+    <t t-name="SubSectionalNew">
+        <t t-jquery="div.gl-table-div" t-operation="replace">
+            <div class="gl-table-div">
+                <table class="table table-sm o_main_table"
+                       style="border: 0px solid black;display compact;">
+                    <thead>
+                        <tr style="">
+                            <th style="width: 10%;">Entry Label</th>
+                            <th style="width: 10%;">Invoice Number</th>
+                            <th style="width: 5%;">Due Date</th>
+                            <th style="width: 10%;">Payment Term</th>
+                            <th style="width: 5%;">Invoice/Bill date</th>
+                            <th class="mon_fld" style="width: 10%;">Not Due</th>
+                            <t t-set="first_period" t-value="0"/>
+                            <t t-set="second_period" t-value="period_length"/>
+
+                            <t t-foreach="section_list" t-as="item">
+                                <t t-if="item != 0">
+                                    <th class="mon_fld" style="width: 10%;">
+                                        <t t-if="first_period == 0">
+                                            1-<t t-esc="second_period"/>
+                                        </t>
+                                        <t t-else="">
+                                            <t t-esc="first_period+1"/>-<t t-esc="second_period"/>
+                                        </t>
+                                    </th>
+
+                                    <t t-set="first_period" t-value="first_period+period_length"/>
+                                    <t t-set="second_period" t-value="second_period+period_length"/>
+                                </t>
+                                <t t-else="">
+                                    <th class="mon_fld" style="width: 10%;"><t t-esc="first_period"/>+</th>
+                                </t>
+                            </t>
+                            <th class="mon_fld" style="width: 10%;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="account_data" t-as="account_line">
+                            <tr>
+                                <td>
+                                    <t t-if="account_line.mov_id">
+                                        <div class="dropdown dropdown-toggle">
+                                            <a data-toggle="dropdown" href="#">
+                                                <span class="caret"></span>
+                                                <span>
+                                                    <t t-esc="account_line.move"/>
+                                                </span>
+                                            </a>
+                                            <ul class="dropdown-menu" role="menu" aria-labelledby="dropdownMenu">
+                                                <li>
+                                                    <a class="view-account-move" tabindex="-1" href="#"
+                                                       t-att-data-move-id="account_line.mov_id">
+                                                        View Source move
+
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </t>
+                                </td>
+                                <td>
+                                    <t t-esc="account_line.lref"/>
+                                </td>
+                                <td>
+                                    <t t-esc="account_line.date"/>
+                                </td>
+                                <td>
+                                    <t t-esc="account_line.invoice_payment_term_id"/>
+                                </td>
+                                <td>
+                                    <t t-esc="account_line.invoice_date"/>
+                                </td>
+                                <t t-if="account_line.currency== 'before'">
+                                    <t t-foreach="section_sub_list" t-as="item">
+                                        <td class="mon_fld">
+                                            <t t-if="account_line[item]">
+                                                <t t-if="account_line.amount== 0">
+                                                    <span>-</span>
+                                                </t>
+                                                <t t-else="">
+                                                    <t t-esc="account_line.symbol"/>
+                                                    <t t-esc="account_line.amount_format_currency"/>
+                                                </t>
+
+                                            </t>
+                                            <t t-else="">
+                                                <span>-</span>
+                                            </t>
+                                        </td>
+                                    </t>
+                                </t>
+                                <t t-else="">
+                                    <t t-foreach="section_sub_list" t-as="item">
+                                        <td class="mon_fld">
+                                            <t t-if="account_line[item]">
+                                                <t t-if="account_line.amount == 0">
+                                                    <span>-</span>
+                                                </t>
+                                                <t t-else="">
+                                                    <t t-esc="account_line.amount_format_currency"/>
+                                                    <t t-esc="account_line.symbol"/>
+                                                </t>
+                                            </t>
+                                        </td>
+                                    </t>
+                                </t>
+                                <td class="mon_fld"></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </t>    
+</templates>

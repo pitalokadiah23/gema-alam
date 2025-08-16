@@ -1,0 +1,83 @@
+<odoo>
+    <!-- Action -->
+    <record id="action_sipuuh_data" model="ir.actions.act_window">
+        <field name="name">SIPUUH</field>
+        <field name="res_model">sipuuh.data</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Tree View (Allow Create) -->
+    <record id="view_sipuuh_tree" model="ir.ui.view">
+        <field name="name">sipuuh.data.tree</field>
+        <field name="model">sipuuh.data</field>
+        <field name="arch" type="xml">
+            <tree string="SIPUUH Data" editable="bottom">
+                <field name="no_urut"/>
+                <field name="perusahaan"/>
+                <field name="id_barcode_lhp"/>
+                <field name="nomor_lhp"/>
+                <field name="tanggal_lhp"/>
+                <field name="petak"/>
+                <field name="tahun_rkt"/>
+                <field name="kode_kayu"/>
+                <field name="kelas_diameter"/>
+                <field name="jenis"/>
+                <field name="kelompok_jenis"/>
+                <field name="panjang"/>
+                <field name="diameter_pangkal"/>
+                <field name="diameter_ujung"/>
+                <field name="diameter_rata_rata"/>
+                <field name="diameter_volume"/>
+                <field name="gerowong_cm"/>
+                <field name="gerowong_persen"/>
+                <field name="standing_stock"/>
+                <field name="kode_skshhk"/>
+                <field name="tanggal_loading"/>
+                <field name="jenis_kayu_fs"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View (Disable Create, Optional: Also Disable Edit) -->
+    <record id="view_sipuuh_form" model="ir.ui.view">
+        <field name="name">sipuuh.data.form</field>
+        <field name="model">sipuuh.data</field>
+        <field name="arch" type="xml">
+            <form string="SIPUUH Data" create="false" edit="false">
+                <sheet>
+                    <group>
+                        <field name="no_urut"/>
+                        <field name="perusahaan"/>
+                        <field name="id_barcode_lhp"/>
+                        <field name="nomor_lhp"/>
+                        <field name="tanggal_lhp"/>
+                        <field name="petak"/>
+                        <field name="tahun_rkt"/>
+                        <field name="kode_kayu"/>
+                        <field name="kelas_diameter"/>
+                        <field name="jenis"/>
+                        <field name="kelompok_jenis"/>
+                        <field name="panjang"/>
+                        <field name="diameter_pangkal"/>
+                        <field name="diameter_ujung"/>
+                        <field name="diameter_rata_rata"/>
+                        <field name="diameter_volume"/>
+                        <field name="gerowong_cm"/>
+                        <field name="gerowong_persen"/>
+                        <field name="standing_stock"/>
+                        <field name="kode_skshhk"/>
+                        <field name="tanggal_loading"/>
+                        <field name="jenis_kayu_fs"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <menuitem name="Portal SIPUUH"    
+        id="menu_sipuuh"
+        parent='stock.menu_stock_warehouse_mgmt'
+        action="action_sipuuh_data"
+        sequence="3"/>
+
+</odoo>

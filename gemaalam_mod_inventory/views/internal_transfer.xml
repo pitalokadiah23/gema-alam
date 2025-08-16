@@ -1,0 +1,20 @@
+<odoo>
+    <record id="gemaalam_internal_transfer_form_view_inherit_gemaalam" model="ir.ui.view">
+        <field name="name">gemaalam.internal.transfer.form.view.inherit.gemaalam</field>
+        <field name="model">internal.transfer</field>
+        <field name="inherit_id" ref="equip3_inventory_operation.view_form_internal_transfer"/>
+        <field name="arch" type="xml">
+            <field name="description" position="after">
+                <field name="fields_air_waybill"/>
+                <field name="fields_courier"/>
+            </field>
+            <xpath expr="//notebook" position="inside">
+                <page string="Bill">
+                    <group>
+                        <field name="fields_extra_bill" context="{'default_move_type': 'in_invoice'}"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,10 @@
+<odoo>
+    <data>
+        <template id="assets" inherit_id="web.assets_backend">
+            <xpath expr="." position="inside">
+                <script type="text/javascript" src="/gemaalam_mod_accounting/static/src/js/partner_ledger.js"/>
+                <script type="text/javascript" src="/gemaalam_mod_accounting/static/src/js/ageing.js"/>
+            </xpath>
+        </template>
+    </data>
+</odoo>
