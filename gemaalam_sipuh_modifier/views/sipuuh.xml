@@ -76,8 +76,7 @@
 
     <menuitem name="Portal SIPUUH"    
         id="menu_sipuuh"
-        parent='stock.menu_stock_warehouse_mgmt'
         action="action_sipuuh_data"
-        sequence="3"/>
+        sequence="1"/>
 
 </odoo>

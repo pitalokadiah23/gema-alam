@@ -6,17 +6,16 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='description']" position="before">
                 <field name="asset_category" attrs="{'invisible': [('is_assets_orders', '=', False)]}"/>
+                <field name="asset_item_id" domain="[('category_id', '=', asset_category)]" attrs="{'invisible': [('is_assets_orders', '=', False)]}" />
+                <field name="asset_model" attrs="{'invisible': [('is_assets_orders', '=', False)]}" />
+                <field name="asset_engine_number" attrs="{'invisible': [('is_assets_orders', '=', False)]}"/>
+                <field name="asset_code" attrs="{'invisible': [('is_assets_orders', '=', False)]}"/>
                 <field name="is_assets_orders" invisible="1"/>
             </xpath>
             <xpath expr="//field[@name='line_ids']/tree/field[@name='product_qty']" position="after">
                 <field name="is_assets_orders" invisible="1"/>
                 <field name="figure_fields" />
                 <field name="index_fields"/>
-                <field name="asset_category" attrs="{'invisible': [('is_assets_orders', '=', False),('product_id', '=', False)]}"/>
-                <field name="asset_item_id" attrs="{'invisible': [('is_assets_orders', '=', False),('product_id', '=', False)]}" />
-                <field name="asset_model" attrs="{'invisible': [('is_assets_orders', '=', False),('product_id', '=', False)]}" />
-                <field name="asset_engine_number" attrs="{'invisible': [('is_assets_orders', '=', False),('product_id', '=', False)]}"/>
-                <field name="asset_code" attrs="{'invisible': [('is_assets_orders', '=', False),('product_id', '=', False)]}"/>
             </xpath>
         </field>
     </record>

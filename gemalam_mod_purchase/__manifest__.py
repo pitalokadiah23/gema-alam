@@ -26,7 +26,8 @@
         ],
 
     'data': [
-        'views/purchase_request.xml'
+        'views/purchase_request.xml',
+        'views/purchase_order_report_modifier.xml',
     ],
     'qweb': [
     ],

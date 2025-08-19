@@ -18,6 +18,7 @@
         'purchase',
         'product',
         'stock',
+        'general_template',
         'equip3_general_features',
         'equip3_inventory_masterdata',
         'equip3_inventory_operation',
@@ -30,6 +31,7 @@
         'views/stock_picking_views.xml',
         'views/internal_transfer.xml',
         'views/account_move.xml',
+        'views/modifier_report_invoices.xml',
     ],
     'qweb': [
     ],
