@@ -1,6 +1,6 @@
 <odoo>
     <data>
-        <template id="template_total_amount_word_inherit" inherit_id="general_template.template_total_amount_word">
+        <!-- <template id="template_total_amount_word_inherit" inherit_id="general_template.template_total_amount_word">
             <xpath expr="//span" position="replace">
                 <t t-if="o.is_use_idn_words">
                     <span t-attf-style="color: #{text_color or '#000000'};padding-bottom: 5px;">
@@ -13,7 +13,7 @@
                     </span>
                 </t>
             </xpath>
-        </template>
+        </template> -->
         <template id="templates_company_details_inherit" inherit_id="general_template.templates_company_details">
             <xpath expr="//span[@t-esc='o.remarks']" position="after">
                 <br/>
@@ -31,5 +31,25 @@
                 </t>
             </xpath>
         </template>
+
+        <template id="template_total_amount_word_for_invoice_only">
+                <t t-if="o.is_use_idn_words">
+                    <span t-attf-style="color: #{text_color or '#000000'};padding-bottom: 5px;">
+                        Amount in words:- <t t-esc="o.amt_in_words"/>
+                    </span>
+                </t>
+                <t t-else="">
+                    <span t-attf-style="color: #{text_color or '#000000'};padding-bottom: 5px;">
+                        Amount in words:- <t t-esc="o.amount_to_text"/>
+                    </span>
+                </t>
+        </template>
+
+        <template id="report_invoice_exclusive_main_inherit_amount_words" inherit_id="general_template.report_invoice_exclusive_main">
+            <xpath expr="//t[@t-call='general_template.template_total_amount_word']" position="replace">
+                <t t-call="gemaalam_mod_accounting.template_total_amount_word_for_invoice_only"/>
+            </xpath>
+        </template>
+
     </data>
 </odoo>
