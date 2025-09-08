@@ -27,25 +27,7 @@ class InheritedPurchaseRequest(models.Model):
 
     def button_confirm_pr_dummy(self):
         for record in self:
-            for line in record.line_ids:
-                if line.product_qty <= 0:
-                    raise ValidationError("Quantity should be greater then 0!")
-            if not record.line_ids:
-                raise ValidationError("Please Enter Lines Data!")
-            else:
-                record.write({'state': 'purchase_request', 'purchase_req_state': 'pending', 'confirmed_time': datetime.now()})
-                if record.pr_request_date and record.confirmed_time:
-                    delta = record.confirmed_time - record.pr_request_date
-                    days = delta.days
-                    seconds = delta.seconds
-                    hours = seconds // 3600
-                    minutes = (seconds % 3600) // 60
-                    seconds = seconds % 60
-                    record.approval_gap_time = f"{days} day {hours} hrs {minutes} Minute {seconds} Second"
-
-    def button_confirm_pr_dummy(self):
-        for rec in self:
-            if rec.budget_type == 'account_budget' and not rec.is_approval_matrix_request :
+            if record.budget_type == 'account_budget' and not record.is_approval_matrix_request :
                 exceeding_lines = self.check_account_overbudget()
                 if exceeding_lines and not self.env.context.get('is_checked'):
                     for line in exceeding_lines:
@@ -72,12 +54,23 @@ class InheritedPurchaseRequest(models.Model):
                         'res_id': wizard.id,
                         'target': 'new',
                     }
-                else:
-                    res = super(InheritedPurchaseRequest, self).button_confirm_pr_dummy()
-                    return res
             else:
-                res = super(InheritedPurchaseRequest, self).button_confirm_pr_dummy()
-                return res
+                for line in record.line_ids:
+                    if line.product_qty <= 0:
+                        raise ValidationError("Quantity should be greater then 0!")
+                if not record.line_ids:
+                    raise ValidationError("Please Enter Lines Data!")
+                else:
+                    record.write({'state': 'purchase_request', 'purchase_req_state': 'pending', 'confirmed_time': datetime.now()})
+                    if record.pr_request_date and record.confirmed_time:
+                        delta = record.confirmed_time - record.pr_request_date
+                        days = delta.days
+                        seconds = delta.seconds
+                        hours = seconds // 3600
+                        minutes = (seconds % 3600) // 60
+                        seconds = seconds % 60
+                        record.approval_gap_time = f"{days} day {hours} hrs {minutes} Minute {seconds} Second"
+
 
 
 class InheritedPurchaseRequestLine(models.Model):
