@@ -20,6 +20,26 @@
         </field>
     </record>
 
+    <!-- Inherit your customized PR form view and add a new button after Confirm -->
+    <record id="purchase_request_view_form_add_extra_button" model="ir.ui.view">
+      <field name="name">purchase.request.view.form.add.extra.button</field>
+      <field name="model">purchase.request</field>
+      <!-- IMPORTANT: inherit your custom view id, not the base -->
+      <field name="inherit_id" ref="equip3_purchase_operation.purchase_request_view_form"/>
+      <field name="arch" type="xml">
+        <!-- Insert after the Confirm button you defined -->
+        <xpath expr="//header/button[@name='button_confirm_pr']" position="after">
+          <button
+            name="button_confirm_pr_dummy"
+            string="Confirm"
+            type="object"
+            attrs="{'invisible': [('show_confirm', '=', False)]}"
+            class="btn-secondary"
+          />
+        </xpath>
+      </field>
+    </record>
+
 
     <record id="gemaalam_view_purchase_order_form_gemaalam" model="ir.ui.view">
         <field name="name">gemaalam.view.purchase.order.form.gemaalam</field>
