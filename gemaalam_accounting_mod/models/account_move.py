@@ -103,6 +103,16 @@ class AccountMoveLine(models.Model):
         ),
     ]
 
+    # # amount_ppn field formula in accounting_efaktur
+    def get_subtotal_amount(self):
+        sub_amount = self.quantity * self.price_unit
+        if self.tax_ids.filtered(lambda t: t.amount_type == 'percent' and t.non_luxury_goods and t.price_include):
+            sub_amount /= (1 + 11 / self.tax_ids.amount * self.tax_ids.amount / 100)
+        elif self.tax_ids.filtered(lambda t: t.amount_type == 'percent' and not t.non_luxury_goods and t.price_include):
+            sub_amount /= (1 + self.tax_ids.amount / 100)
+        return sub_amount
+
+
     @api.model
     def _get_price_total_and_subtotal_model_tax_config(self, price_unit, quantity, discount, currency, product, partner, taxes, move_type, discount_amt, company):
         res = super(AccountMoveLine, self)._get_price_total_and_subtotal_model(price_unit=price_unit, quantity=quantity, discount=discount, currency=currency, product=product, partner=partner, taxes=taxes, move_type=move_type)
