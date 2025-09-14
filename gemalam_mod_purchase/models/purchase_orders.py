@@ -16,12 +16,18 @@ class PurchaseRequestLineMakePurchaseOrder(models.TransientModel):
 class InheritedPurchaseOrderLine(models.Model):
     _inherit = "purchase.order.line"
 
-    source_doc_fields = fields.Text(related='order_id.origin')
+    #source_doc_fields = fields.Char(related='request_line_id.request_id.name')
+    source_doc_fields = fields.Text(string='Source Document',compute="_get_source_document")
     figure_fields = fields.Char(related="product_template_id.figure_fields")
     pr_quantity = fields.Float(string="PR QUantity",readonly=True)
     index_fields = fields.Char(related="product_template_id.index_fields")
 
-
+    def _get_source_document(self):
+        for data in self:
+            if data.request_line_id.request_id.name:
+                data.source_doc_fields = data.request_line_id.request_id.name
+            else:
+                data.source_doc_fields = ""
 class StockMove(models.Model):
     _inherit = 'stock.move'
 
