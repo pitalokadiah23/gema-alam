@@ -159,7 +159,7 @@
             </xpath>
         </template> -->
         
-        <template id="templates_company_details_inherit" inherit_id="general_template.templates_company_details">
+        <!-- <template id="templates_company_details_inherit" inherit_id="general_template.templates_company_details">
             <xpath expr="//span[@t-esc='o.remarks']" position="after">
                 <br/>
             </xpath>
@@ -175,6 +175,6 @@
                     <br/>
                 </t>
             </xpath>
-        </template>
+        </template> -->
     </data>
 </odoo>
