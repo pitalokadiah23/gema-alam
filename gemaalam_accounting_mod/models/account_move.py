@@ -83,6 +83,29 @@ class AccountMoveLine(models.Model):
     # debit_kurs_hedging = fields.Monetary('Debit Kurs Hedging', compute="_compute_value_kurs_hedging", currency_field='company_currency_id')
     # kurs_hedging = fields.Boolean(string='Kurs Hedging', related="move_id.kurs_hedging")
 
+    extra_line_details = fields.Text(
+        string="Details",
+        compute="_compute_extra_line_details",
+        store=True,
+        readonly=True,  
+    )
+
+
+    @api.depends("move_id.picking_ids", "product_id")
+    def _compute_extra_line_details(self):
+        for line in self:
+            details = False
+
+            if line.move_id and line.move_id.picking_ids:
+                stock_moves = line.move_id.picking_ids.mapped("move_ids_without_package")
+
+                sm_line = stock_moves.filtered(lambda m: m.product_id == line.product_id)
+                if sm_line:
+                    details = sm_line[0].extra_line_details
+
+            line.extra_line_details = details
+
+
     _sql_constraints = [
         (
             'check_amount_currency_balance_sign',

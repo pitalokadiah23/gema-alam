@@ -33,3 +33,8 @@ class StockMove(models.Model):
 
 
     source_document_fields = fields.Text(related="purchase_line_id.source_doc_fields")
+
+class PurchaseOrderLine(models.Model):
+    _inherit = "purchase.order.line"
+
+    extra_line_details = fields.Text(string="Details")

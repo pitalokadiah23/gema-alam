@@ -49,6 +49,9 @@
             <xpath expr="//page[@id='invoice_tab']/field[@name='invoice_line_ids']" position="attributes">
                 <attribute name="attrs">{"readonly": ["|","|","|", ("state","!=","draft"), ("count_so","&gt;",0), ("count_do","&gt;",0), ("is_reimburse","=",True)]}</attribute>
             </xpath>
+            <xpath expr="//page[@id='invoice_tab']//field[@name='invoice_line_ids']//tree/field[@name='quantity']" position="before">
+                <field name="extra_line_details"/>
+            </xpath>
         </field>
     </record>
     
