@@ -144,7 +144,7 @@
         </template>
 
 
-        <template id="template_total_amount_word_inherit" inherit_id="general_template.template_total_amount_word">
+        <!-- <template id="template_total_amount_word_inherit" inherit_id="general_template.template_total_amount_word">
             <xpath expr="//span" position="replace">
                 <t t-if="o.is_use_idn_words">
                     <span t-attf-style="color: #{text_color or '#000000'};padding-bottom: 5px;">
@@ -157,7 +157,8 @@
                     </span>
                 </t>
             </xpath>
-        </template>
+        </template> -->
+        
         <template id="templates_company_details_inherit" inherit_id="general_template.templates_company_details">
             <xpath expr="//span[@t-esc='o.remarks']" position="after">
                 <br/>
