@@ -137,3 +137,31 @@ class Equip3ReportingAssetwizard(models.TransientModel):
             values.append(value)
 
         return values
+
+
+    def get_months(self):
+        if not self.year or not self.year.name:
+            return []
+
+        year = self.year.name
+        display_month = []
+
+        month = int(self.report_month) if self.report_month else 0
+
+        if month not in range(0, 13):
+            raise ValidationError(_("Invalid month value."))
+
+        months = range(1, 13) if month == 0 else [month]
+
+        for m in months:
+            _month = f"{m:02d}"
+            date = datetime.strptime(f"{year}-{_month}-01", "%Y-%m-%d")
+            display_month.append({
+                'name': date.strftime('%b-%Y'),
+                'type': 'calc',
+                'field': f"depreciation_expense,{date.strftime('%Y-%m')}",
+                'alignment': 'right',
+                'number_format': True,
+            })
+
+        return display_month
