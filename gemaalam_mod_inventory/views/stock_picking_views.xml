@@ -8,6 +8,8 @@
         <xpath expr="//group[@name='group_body_picking3']/field[@name='remarks_order']" position="after">
             <!-- Add your custom fields here -->
             <field name="delivery_order_fields"/>
+            <field name="fields_air_waybill"/>
+            <field name="fields_courier_vendors"/>
         </xpath>
 
         </field>

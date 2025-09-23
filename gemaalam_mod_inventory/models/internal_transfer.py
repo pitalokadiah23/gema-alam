@@ -7,6 +7,7 @@ class InternalTransfer(models.Model):
 
     fields_air_waybill = fields.Char(string="Air Way Bill")
     fields_courier = fields.Char(string='Courier')
+    fields_courier_vendors = fields.Many2one('res.partner',domain=[('is_vendor', '=', True)],string='Courier')
     fields_extra_bill = fields.One2many('account.move','fields_extra_bill_id')
 
 

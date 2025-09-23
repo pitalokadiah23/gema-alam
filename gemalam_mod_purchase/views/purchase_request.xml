@@ -5,8 +5,8 @@
         <field name="inherit_id" ref="purchase_request.view_purchase_request_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='description']" position="before">
-                <field name="asset_category"/>
-                <field name="asset_item_id" domain="[('category_id', '=', asset_category)]" />
+                <field name="asset_category" invisible="1"/>
+                <field name="asset_item_id"/>
                 <field name="asset_model" />
                 <field name="asset_engine_number"/>
                 <field name="asset_code"/>

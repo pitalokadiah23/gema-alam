@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <field name="description" position="after">
                 <field name="fields_air_waybill"/>
-                <field name="fields_courier"/>
+                <field name="fields_courier_vendors"/>
             </field>
             <xpath expr="//notebook" position="inside">
                 <page string="Bill">

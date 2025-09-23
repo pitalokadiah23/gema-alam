@@ -12,6 +12,34 @@ class InheritedPurchaseRequest(models.Model):
     asset_engine_number = fields.Char(related='asset_item_id.engine_number')
     asset_code = fields.Char(related='asset_item_id.asset_code')
 
+
+    @api.model
+    def create(self, vals):
+        # Only derive asset when not explicitly provided
+        if vals.get('mr_id'):
+            mtp_id = vals.get('mr_id').id
+
+            if mtp_id:
+                mtp = self.env['material.request'].browse(mtp_id)
+                wo = mtp.maintenance_wo_id
+                if wo:
+                    line = wo.task_check_list_ids.filtered('equipment_id')[:1]
+                    if line:
+                        vals['asset_item_id'] = line.equipment_id.id
+
+        return super(InheritedPurchaseRequest, self).create(vals)
+
+
+    @api.onchange('line_ids')
+    def set_asset_item_id(self):
+        print("Ihate niggers")
+        for data in self:
+            if data.mrp_material_to_purchase_id.maintenance_wo_id:
+                for item in data.mrp_material_to_purchase_id.maintenance_wo_id.task_check_list_ids:
+                    if item.equipment_id:
+                        data.asset_item_id = item.equipment_id.id
+
+
     @api.depends('state','is_approval_matrix_request','approval_matrix_id')
     def _compute_show_confirm(self):
         for rec in self:
