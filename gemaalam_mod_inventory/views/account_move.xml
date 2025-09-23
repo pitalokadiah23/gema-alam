@@ -32,12 +32,16 @@
         <field name="model">account.move</field>
         <field name="inherit_id" ref="equip3_accounting_salepurchase_operation.view_move_form" />
         <field name="arch" type="xml">
-            <xpath expr="//div[./field[@name='picking_ids']]/preceding-sibling::label[1]"
-                position="replace">
-            </xpath>
-            <xpath expr="//field[@name='picking_ids']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
+          <xpath expr="//label[@for='picking_ids']" position="replace"/>
+
+        <!-- 2) Hapus SEMUA wrapper <div> yg isinya khusus picking_ids -->
+        <xpath expr="//div[./field[@name='picking_ids']]" position="replace"/>
+
+        <!-- 3) Sembunyikan SEMUA node field picking_ids yang tersisa (kalau ada) -->
+        <xpath expr="//field[@name='picking_ids']" position="attributes">
+            <attribute name="invisible">1</attribute>
+            <attribute name="column_invisible">1</attribute>
+        </xpath>
         </field>
     </record>
 

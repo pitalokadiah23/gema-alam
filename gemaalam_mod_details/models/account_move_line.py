@@ -14,8 +14,7 @@ class AccountMoveLine(models.Model):
         store=True,
         readonly=True,  
     )
-
-    diameter_volume = fields.Char(string="Volume (m3)")
+    diameter_volume = fields.Char(string="Volume (m3)", copy=True)
     @api.depends("move_id.write_date", "product_id")
     def _compute_extra_line_details(self):
         for line in self:

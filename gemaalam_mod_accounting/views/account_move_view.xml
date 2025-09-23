@@ -37,8 +37,7 @@
         <field name="model">account.move</field>
         <field name="inherit_id" ref="equip3_accounting_salepurchase_operation.view_move_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//label[@for='picking_ids']" position="attributes">
-                <attribute name="string">SKSHHK Reference</attribute>
+            <xpath expr="//label[@for='picking_ids']" position="replace">
             </xpath>
         </field>
     </record>
