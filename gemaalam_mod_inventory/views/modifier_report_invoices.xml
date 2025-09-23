@@ -1,31 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="report_invoice_inherited2" inherit_id="general_template.report_invoice_exclusive_main">
+  <template id="report_invoice_inherited2"
+    inherit_id="general_template.report_invoice_exclusive_main">
 
 
-        <xpath expr="//td[b[contains(normalize-space(.), 'Description')]]" position="after">
-        <td style="padding:5px 15px;">
-            <b>SKSHHK Reference:</b><br/>
-            <!-- replace 'tag_ids' with your M2M field -->
-            <t t-if="o.picking_ids">
-            <t t-foreach="o.picking_ids" t-as="picking" t-key="tag.id">
-                <span t-esc="picking.name"/>
-                <t t-if="not loop.last">, </t>
-            </t>
-            </t>
-            <t t-else="">
-            <span>-</span>
-            </t>
-        </td>
-        </xpath>
+    <xpath expr="//td[b[contains(normalize-space(.), 'Description')]]" position="after">
+      <td style="padding:5px 15px;">
+        <b>SKSHHK Reference:</b>
+        <br />
+        <span t-esc="o.skshhk_reference or '-'" />
+      </td>
+    </xpath>
 
 
+  </template>
 
-    </template>
+  <template id="report_header_invoice_inherited2" inherit_id="general_template.exclusive_header">
 
-    <template id="report_header_invoice_inherited2" inherit_id="general_template.exclusive_header">
-
-        <xpath expr="//t[@t-call='general_template.templates_company_details']" position="after">
+    <!-- <xpath expr="//t[@t-call='general_template.templates_company_details']" position="after">
           <div>
               <p style="margin:2px 0;">
                 <b>Vessel Name:</b> <span t-esc="o.fields_vessel_name"/>
@@ -35,13 +27,14 @@
               </p>
           </div>
         </xpath>
-        <xpath expr="//t[@t-call='general_template.invoice_templates_customer_shipping_details']" position="after">
+        <xpath expr="//t[@t-call='general_template.invoice_templates_customer_shipping_details']"
+    position="after">
           <div>
               <p style="margin:2px 0;">
                 <b>Port Of Discharge:</b> <span t-esc="o.fields_port_of_discharge"/>
               </p>
           </div>
-        </xpath>
-    </template>
+        </xpath> -->
+  </template>
 
 </odoo>

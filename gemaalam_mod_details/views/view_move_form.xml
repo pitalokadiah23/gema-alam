@@ -10,7 +10,7 @@
                 <field name="extra_line_details"/>
             </xpath>
             <xpath expr="//page[@id='invoice_tab']//field[@name='invoice_line_ids']//tree/field[@name='quantity']" position="after">
-                <field name="diameter_volume"/>
+                    <field name="diameter_volume" attrs="{'readonly':[('parent.state','!=','draft')]}"/>
             </xpath>
         </field>
     </record>
