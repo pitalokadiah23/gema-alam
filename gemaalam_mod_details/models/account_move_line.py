@@ -15,17 +15,15 @@ class AccountMoveLine(models.Model):
         readonly=True,  
     )
 
-
-    @api.depends("move_id.picking_ids", "product_id")
+    diameter_volume = fields.Char(string="Volume (m3)")
+    @api.depends("move_id.write_date", "product_id")
     def _compute_extra_line_details(self):
         for line in self:
             details = False
-
-            if line.move_id and line.move_id.picking_ids:
-                stock_moves = line.move_id.picking_ids.mapped("move_ids_without_package")
-
+            picking_ids = getattr(line.move_id, 'picking_ids', False)  
+            if picking_ids:
+                stock_moves = picking_ids.mapped("move_ids_without_package")
                 sm_line = stock_moves.filtered(lambda m: m.product_id == line.product_id)
                 if sm_line:
                     details = sm_line[0].extra_line_details
-
             line.extra_line_details = details

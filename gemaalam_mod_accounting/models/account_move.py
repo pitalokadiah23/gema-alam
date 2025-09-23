@@ -15,8 +15,6 @@ class AccountMove(models.Model):
         default=False
     )
 
-    port_of_discharge = fields.Char(string="Port of Discharge")
-    vessel_name = fields.Char(string="Vessel Name")
 
     @api.model
     def create(self, vals):

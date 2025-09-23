@@ -2,15 +2,26 @@
     <record id="view_move_form_inherit_accounting_masterdata_extended" model="ir.ui.view">
         <field name="name">account.move.form.inherit.accounting.masterdata.extended</field>
         <field name="model">account.move</field>
-        <field name="inherit_id" ref="equip3_accounting_masterdata.view_move_form_inherit_accounting_masterdata"/>
+        <field name="inherit_id"
+            ref="equip3_accounting_masterdata.view_move_form_inherit_accounting_masterdata" />
         <field name="arch" type="xml">
             <!-- Target the partner_shipping_id field and add new fields after it -->
             <xpath expr="//group[@id='col_1']/field[@name='partner_shipping_id']" position="after">
                 <!-- Add your new fields here -->
-                <field name="fields_extra_bill_id" attrs="{'invisible': [('move_type','not in',['in_invoice'])]}"/>
-                <field name="fields_vessel_name" attrs="{'invisible': [('move_type','not in',['out_invoice'])]}"/>
-                <field name="fields_port_of_discharge" attrs="{'invisible': [('move_type','not in',['out_invoice'])]}"/>
-                <field name="fields_port_of_loading" attrs="{'invisible': [('move_type','not in',['out_invoice'])]}"/>
+                <field name="fields_extra_bill_id"
+                    attrs="{'invisible': [('move_type','not in',['in_invoice'])]}" />
+                <field name="fields_vessel_name"
+                    attrs="{'invisible': [('move_type','not in',['out_invoice'])]}" />
+                <field name="fields_port_of_discharge"
+                    attrs="{'invisible': [('move_type','not in',['out_invoice'])]}" />
+                <field name="fields_port_of_loading"
+                    attrs="{'invisible': [('move_type','not in',['out_invoice'])]}" />
+
+                <field name="skshhk_reference"
+                    attrs="{
+           'invisible': [('move_type','not in',['out_invoice'])],
+           'readonly': [('state','!=','draft')]
+       }" />
             </xpath>
         </field>
     </record>
@@ -19,10 +30,13 @@
     <record id="view_move_form_rename_picking" model="ir.ui.view">
         <field name="name">account.move.form.rename.picking</field>
         <field name="model">account.move</field>
-        <field name="inherit_id" ref="equip3_accounting_salepurchase_operation.view_move_form"/>
+        <field name="inherit_id" ref="equip3_accounting_salepurchase_operation.view_move_form" />
         <field name="arch" type="xml">
-            <xpath expr="//div[./field[@name='picking_ids']]/preceding-sibling::label[1]" position="attributes">
-                <attribute name="string">SKHHK Reference</attribute>
+            <xpath expr="//div[./field[@name='picking_ids']]/preceding-sibling::label[1]"
+                position="replace">
+            </xpath>
+            <xpath expr="//field[@name='picking_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
             </xpath>
         </field>
     </record>

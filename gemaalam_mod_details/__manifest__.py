@@ -18,6 +18,7 @@
         'account',
         'purchase',
         'stock',
+        'stock_account'
         ],
 
     'data': [

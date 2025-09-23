@@ -7,10 +7,10 @@
             <xpath expr="//group/div/div/div[@name='col_3']/group[@id='col_3']/div[@class='o_td_label']/label[@for='ref'][2]" position="attributes">
                 <attribute name="string">Invoice Number</attribute>
             </xpath>
-            <xpath expr="//field[@name='payment_reference']" position="after">
-                <field name="port_of_discharge"/>
-                <field name="vessel_name"/>
-            </xpath>
+            <!-- <xpath expr="//field[@name='payment_reference']" position="after">
+                <field name="fields_port_of_discharge"/>
+                <field name="fields_vessel_name"/>
+            </xpath> -->
         </field>
     </record>
 

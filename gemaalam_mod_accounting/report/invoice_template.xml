@@ -1,6 +1,7 @@
 <odoo>
     <data>
-        <!-- <template id="template_total_amount_word_inherit" inherit_id="general_template.template_total_amount_word">
+        <!-- <template id="template_total_amount_word_inherit"
+        inherit_id="general_template.template_total_amount_word">
             <xpath expr="//span" position="replace">
                 <t t-if="o.is_use_idn_words">
                     <span t-attf-style="color: #{text_color or '#000000'};padding-bottom: 5px;">
@@ -14,40 +15,152 @@
                 </t>
             </xpath>
         </template> -->
-        <template id="templates_company_details_inherit" inherit_id="general_template.templates_company_details">
-            <xpath expr="//span[@t-esc='o.remarks']" position="after">
-                <br/>
+        <template id="templates_company_details_inherit"
+            inherit_id="general_template.templates_company_details">
+            <xpath expr="//span[@t-esc='o.remarks']" position="replace">
+                <span t-esc="o.remarks_user" />
+                <br></br>
             </xpath>
+
             <xpath expr="//div" position="inside">
-                <t t-if="o.vessel_name">
+                <t t-if="o.fields_vessel_name">
                     <strong>Vessel Name: </strong>
-                    <span t-field="o.vessel_name"/>
-                    <br/>
+                    <span t-field="o.fields_vessel_name" />
+                    <br />
                 </t>
-                <t t-if="o.port_of_discharge">
+                <t t-if="o.fields_port_of_discharge">
                     <strong>Port of Discharge: </strong>
-                    <span t-field="o.port_of_discharge"/>
-                    <br/>
+                    <span t-field="o.fields_port_of_discharge" />
+                    <br />
                 </t>
             </xpath>
         </template>
 
         <template id="template_total_amount_word_for_invoice_only">
-                <t t-if="o.is_use_idn_words">
-                    <span t-attf-style="color: #{text_color or '#000000'};padding-bottom: 5px;">
-                        Amount in words:- <t t-esc="o.amt_in_words"/>
-                    </span>
-                </t>
-                <t t-else="">
-                    <span t-attf-style="color: #{text_color or '#000000'};padding-bottom: 5px;">
-                        Amount in words:- <t t-esc="o.amount_to_text"/>
-                    </span>
-                </t>
+            <t t-if="o.is_use_idn_words">
+                <span t-attf-style="color: #{text_color or '#000000'};padding-bottom: 5px;"> Amount
+                    in words:- <t t-esc="o.amt_in_words" />
+                </span>
+            </t>
+            <t t-else="">
+                <span t-attf-style="color: #{text_color or '#000000'};padding-bottom: 5px;"> Amount
+                    in words:- <t t-esc="o.amount_to_text" />
+                </span>
+            </t>
         </template>
 
-        <template id="report_invoice_exclusive_main_inherit_amount_words" inherit_id="general_template.report_invoice_exclusive_main">
-            <xpath expr="//t[@t-call='general_template.template_total_amount_word']" position="replace">
-                <t t-call="gemaalam_mod_accounting.template_total_amount_word_for_invoice_only"/>
+        <template id="report_invoice_exclusive_main_inherit_amount_words"
+            inherit_id="general_template.report_invoice_exclusive_main">
+            <xpath expr="//t[@t-call='general_template.template_total_amount_word']"
+                position="replace">
+                <t t-call="gemaalam_mod_accounting.template_total_amount_word_for_invoice_only" />
+            </xpath>
+        </template>
+
+        <template id="report_invoice_order_lines_inherit_hide_and_replace"
+            inherit_id="general_template.report_invoice_order_lines">
+
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[@t-if='o.company_id.is_shipped_to and o.sale_order_ids and not o.sale_order_ids[0].is_single_warehouse']//thead//t[@t-if='o.separate_code']"
+                position="replace">
+            </xpath>
+
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[@t-if='o.company_id.is_shipped_to and o.sale_order_ids and not o.sale_order_ids[0].is_single_warehouse']//tbody//tr//t[@t-if='o.separate_code']"
+                position="replace">
+            </xpath>
+
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[@t-if='o.company_id.is_shipped_to and o.sale_order_ids and not o.sale_order_ids[0].is_single_warehouse']//thead//td[normalize-space()='Taxes']"
+                position="replace" />
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[@t-if='o.company_id.is_shipped_to and o.sale_order_ids and not o.sale_order_ids[0].is_single_warehouse']//tbody//td[span[contains(@t-esc, 'l.tax_id')]]"
+                position="replace" />
+
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[@t-if='o.company_id.is_shipped_to and o.sale_order_ids and not o.sale_order_ids[0].is_single_warehouse']//thead//td[normalize-space()='Tax Amount']"
+                position="replace">
+                <td align="right"
+                    t-attf-style="padding:5px 10px; border:1px solid #{theme_color or '#000000'} !important; border-right:0px solid #{theme_color or '#000000'} !important; font-weight:bold;"
+                    width="20%">Volume (m3)</td>
+            </xpath>
+
+
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[@t-if='o.company_id.is_shipped_to and o.sale_order_ids and not o.sale_order_ids[0].is_single_warehouse']//tbody//tr//td[span[@t-field='l.price_tax' or contains(@t-field, 'price_tax')]]"
+                position="replace">
+                <td class="text-right"
+                    t-att-style="'padding:5px 10px; border:0.5px solid #ccc !important; border-right:0px solid #ccc !important;'">
+                    <t t-set="inv_line_rs"
+                        t-value="o.invoice_line_ids.filtered(lambda il: il.sale_line_ids and l in il.sale_line_ids)" />
+                    <t t-set="inv_line" t-value="inv_line_rs and inv_line_rs[0] or False" />
+                    <span t-esc="(inv_line and inv_line.diameter_volume) or ''" />
+                </td>
+            </xpath>
+
+
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[@t-if='o.company_id.is_shipped_to and o.sale_order_ids and not o.sale_order_ids[0].is_single_warehouse']//td[@t-att-colspan='6']"
+                position="attributes">
+                <attribute name="t-att-colspan">(6 if o.company_id.add_product_image else 5) - (1 if
+                    o.separate_code else 0)</attribute>
+            </xpath>
+
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[not(@t-if) or @t-else='']//thead//t[@t-if='o.separate_code']"
+                position="replace" />
+            <!-- Hapus BODY kolom Code -->
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[not(@t-if) or @t-else='']//tbody//tr//t[@t-if='o.separate_code']"
+                position="replace" />
+
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[not(@t-if) or @t-else='']//thead//td[normalize-space()='Taxes']"
+                position="replace" />
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[not(@t-if) or @t-else='']//tbody//td[span[contains(@t-esc, 'l.tax_ids')]]"
+                position="replace" />
+
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[not(@t-if) or @t-else='']//thead//td[normalize-space()='Tax Amount']"
+                position="replace">
+                <td align="right"
+                    t-attf-style="padding:5px 10px; border:1px solid #{theme_color or '#000000'} !important; border-right:0px solid #{theme_color or '#000000'} !important; font-weight:bold;"
+                    width="20%">Volume (m3)</td>
+            </xpath>
+
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[not(@t-if) or @t-else='']//tbody//tr//td[span[@t-field='l.price_tax' or contains(@t-field, 'price_tax')]]"
+                position="replace">
+                <td class="text-right"
+                    t-att-style="'padding:5px 10px; border:0.5px solid #ccc !important; border-right:0px solid #ccc !important;'">
+                    <span t-field="l.diameter_volume" />
+                </td>
+            </xpath>
+
+            <xpath
+                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[not(@t-if) or @t-else='']//td[@t-att-colspan='6']"
+                position="attributes">
+                <attribute name="t-att-colspan">(5 + (1 if o.company_id.add_product_image else 0) +
+                    (1 if display_discount else 0)) - (1 if o.separate_code else 0)</attribute>
+            </xpath>
+        </template>
+
+        <template id="report_invoice_signature_ganda">
+            <t t-name="gemaalam_mod_accounting.report_invoice_signature_ganda">
+                <div style="display:inline-block; text-align:center; margin:0;">
+                    <p style="margin:0; font-weight:bold;">Approved by</p>
+                    <div style="height:120px; border-bottom:1px solid black;"></div>
+                    <p style="margin:0; text-transform:capitalize;">Ganda Suriah</p>
+                </div>
+            </t>
+        </template>
+
+        <template id="report_invoice_exclusive_main_inherit_signature"
+            inherit_id="general_template.report_invoice_exclusive_main">
+            <xpath expr="//t[@t-call='general_template.report_invoice_signature']"
+                position="replace">
+                <t t-call="gemaalam_mod_accounting.report_invoice_signature_ganda" />
             </xpath>
         </template>
 

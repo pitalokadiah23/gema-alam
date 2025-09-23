@@ -18,3 +18,4 @@ class AccountMove(models.Model):
     fields_vessel_name = fields.Char(string='Vessel Name')
     fields_port_of_discharge = fields.Char(string='Port Of Discharge')
     fields_port_of_loading = fields.Char(string='Port Of Loading')
+    skshhk_reference = fields.Char(string='SKSHHK reference')

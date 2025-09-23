@@ -17,6 +17,8 @@
     'depends': [
         'base',
         'account',
+        'stock',
+        'stock_account',
         'equip3_accounting_masterdata',
         'equip3_accounting_operation',
         'dynamic_accounts_report',

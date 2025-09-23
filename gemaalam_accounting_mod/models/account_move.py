@@ -14,7 +14,7 @@ class AccountMove(models.Model):
     # kurs_hedging = fields.Boolean(string='Kurs Hedging', compute='_compute_kurs_hedging')
     # count_so = fields.Integer(string="Count SO", compute="_compute_count_so")
     # count_do = fields.Integer(string="Count DO", compute="_compute_count_do")
-
+    remarks_user = fields.Char(string='Remarks')
     @api.onchange('bill_reference_id')
     def _onchange_is_reimburse(self):
         for record in self:
@@ -82,7 +82,6 @@ class AccountMoveLine(models.Model):
     # credit_kurs_hedging = fields.Monetary('Credit Kurs Hedging', compute="_compute_value_kurs_hedging", currency_field='company_currency_id')
     # debit_kurs_hedging = fields.Monetary('Debit Kurs Hedging', compute="_compute_value_kurs_hedging", currency_field='company_currency_id')
     # kurs_hedging = fields.Boolean(string='Kurs Hedging', related="move_id.kurs_hedging")
-
     _sql_constraints = [
         (
             'check_amount_currency_balance_sign',

@@ -16,8 +16,10 @@
 
     'depends': [
         'purchase',
+        'account',
         'product',
         'stock',
+        'stock_account',
         'general_template',
         'equip3_general_features',
         'equip3_inventory_masterdata',
