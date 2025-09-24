@@ -9,6 +9,7 @@
             <xpath expr="//div/group[@name='col_1']" position="inside">
                 <field name="bill_reference_id"
                     attrs="{'invisible': [('move_type', '!=', 'in_invoice')], 'readonly': [('state', '!=', 'draft')]}" />
+                <field name="voucher_id"></field>
             </xpath>
         </field>
     </record>
@@ -56,8 +57,10 @@
             </xpath>
             <xpath expr="//page[@id='invoice_tab']/field[@name='invoice_line_ids']"
                 position="attributes">
-                <attribute name="attrs">{"readonly": ["|","|","|", ("state","!=","draft"),
-                    ("count_so","&gt;",0), ("count_do","&gt;",0), ("is_reimburse","=",True)]}</attribute>
+                <attribute name="attrs">
+                    {"readonly":
+                    ["|","|",("state","!=","draft"),("count_so",">",0),("count_do",">",0)]}
+                </attribute>
             </xpath>
         </field>
     </record>

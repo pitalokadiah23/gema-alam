@@ -9,10 +9,80 @@ class AccountPettycashVoucherhWizard(models.Model):
     is_reimburse = fields.Boolean(string='Is Reimburse')
     total_amount = fields.Monetary(compute='_compute_total_amount', string='Voucher Total Amount', store=True)
     bill_amount = fields.Monetary('Bill Amount', related='bill_id.bill_voucher_total_amount')
-    ba_ca_journal_id = fields.Many2one('account.journal', string='Bank/Cash Journal', related=False, readonly=False)
+    ba_ca_journal_id = fields.Many2one('account.journal', string='Bank/Cash Journal', related=False, readonly=False, domain="[('company_id', '=', company_id)]")
     currency_id = fields.Many2one('res.currency', string='Currency', related='company_id.currency_id',
                                   readonly=True, store=True)
+    move_ids = fields.One2many('account.move', 'voucher_id', string="Generated Journal Entries", readonly=True)
     
+    def action_generate_move(self):
+        for voucher in self:
+            # 1. Validasi minimal ada line
+            if not voucher.voucher_line:
+                raise UserError(_("Harus ada minimal satu line untuk petty cash."))
+
+            # 2. Pastikan journal ada
+            if not voucher.ba_ca_journal_id:
+                raise UserError(_("Voucher harus terkait dengan BA/CA Journal."))
+
+            # 3. Pastikan journal punya default account
+            if not voucher.ba_ca_journal_id.default_account_id:
+                raise UserError(_("Journal %s tidak punya Default Account.") % voucher.ba_ca_journal_id.display_name)
+
+            line_ids = []
+
+            # 4. Debit dari voucher_line
+            for line in voucher.voucher_line:
+                # Cek company account = company voucher
+                if line.expense_account.company_id != voucher.company_id:
+                    raise UserError(_(
+                        "Account %s pada line '%s' bukan milik company %s."
+                    ) % (
+                        line.expense_account.display_name,
+                        line.name or '/',
+                        voucher.company_id.display_name
+                    ))
+
+                debit_line = (0, 0, {
+                    'name': line.name or '/',
+                    'account_id': line.expense_account.id,
+                    'debit': self.total,
+                    'credit': 0.0,
+                })
+                line_ids.append(debit_line)
+
+            # 5. Credit ke journal default account
+            default_account = voucher.ba_ca_journal_id.default_account_id
+            if default_account.company_id != voucher.company_id:
+                raise UserError(_(
+                    "Default Account %s di journal %s bukan milik company %s."
+                ) % (
+                    default_account.display_name,
+                    voucher.ba_ca_journal_id.display_name,
+                    voucher.company_id.display_name
+                ))
+
+            credit_line = (0, 0, {
+                'name': voucher.name or '/',
+                'account_id': default_account.id,
+                'debit': 0.0,
+                'credit': voucher.total,
+            })
+            line_ids.append(credit_line)
+
+            # 6. Buat account.move
+            move_vals = {
+                'journal_id': voucher.ba_ca_journal_id.id,
+                'date': fields.Date.context_today(self),
+                'ref': voucher.name or 'Petty Cash Voucher',
+                'line_ids': line_ids,
+                'voucher_id': voucher.id,   # supaya link ke move_ids jalan
+                'company_id': voucher.company_id.id,
+            }
+
+            move = self.env['account.move'].create(move_vals)
+            move.action_post()
+
+
     @api.depends('voucher_line')
     def _compute_total_amount(self):
         for record in self:

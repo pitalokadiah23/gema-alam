@@ -15,6 +15,11 @@ class AccountMove(models.Model):
     # count_so = fields.Integer(string="Count SO", compute="_compute_count_so")
     # count_do = fields.Integer(string="Count DO", compute="_compute_count_do")
     remarks_user = fields.Char(string='Remarks')
+    voucher_id = fields.Many2one(
+        'account.pettycash.voucher.wizard',
+        string="Petty Cash Voucher",
+        ondelete="set null"
+    )
     @api.onchange('bill_reference_id')
     def _onchange_is_reimburse(self):
         for record in self:
