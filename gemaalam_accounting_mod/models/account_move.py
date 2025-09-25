@@ -137,9 +137,11 @@ class AccountMoveLine(models.Model):
                     taxes_res = taxes._origin.with_context(force_sign=force_sign).compute_all(subtotal, quantity=1, currency=currency, product=product, partner=partner, is_refund=move_type in ('out_refund', 'in_refund'))
                     res['price_tax'] = sum(list(map(lambda x: x['amount'], taxes_res['taxes'])))
                     if data.tax_ids.filtered(lambda t: t.amount_type == 'percent' and t.non_luxury_goods):
-                        res['price_tax'] = data.price_subtotal * (11 / data.tax_ids.amount * data.tax_ids.amount / 100)
+                        for tax_data in data.tax_ids:
+                            res['price_tax'] = data.price_subtotal * (11 / tax_data.amount * tax_data.amount / 100)
                     elif self.tax_ids.filtered(lambda t: t.amount_type == 'percent' and not t.non_luxury_goods):
-                        res['price_tax'] = data.price_subtotal * (data.tax_ids.amount / 100)
+                        for tax_data in data.tax_ids:
+                            res['price_tax'] = data.price_subtotal * (tax_data.amount / 100)
 
                     res['price_tax_discount'] = sum(list(map(lambda x: x['amount'], taxes_res['taxes'])))
                 #     res['price_subtotal'] = taxes_res['total_excluded']
