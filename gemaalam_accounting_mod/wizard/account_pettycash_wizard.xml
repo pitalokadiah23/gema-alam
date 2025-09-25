@@ -42,7 +42,8 @@
                     type="object"
                     string="Generate Journal Entry"
                     class="btn-primary"
-                    attrs="{'invisible': ['|', ('move_ids','!=',False), ('state','!=','confirm')]}" />
+                    attrs="{'invisible': ['|', ('move_ids', '!=', []), ('state', '!=', 'confirm')]}"
+                />
             </xpath>
 
             <xpath expr="//notebook/page[@name='approval_matrix_line']" position="after">
