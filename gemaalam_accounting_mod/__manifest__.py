@@ -14,7 +14,7 @@
     'category': 'Uncategorized',
     'version': '1.0.1',
 
-    'depends': ['equip3_accounting_pettycash', 'equip3_accounting_salepurchase_operation','equip3_accounting_reports'],
+    'depends': ['equip3_accounting_pettycash', 'equip3_accounting_salepurchase_operation','equip3_accounting_reports','equip3_discount_with_tax'],
 
     'data': [
         'security/ir.model.access.csv',
