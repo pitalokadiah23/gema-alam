@@ -117,54 +117,66 @@ class AccountMoveLine(models.Model):
         return sub_amount
 
 
-    @api.model
-    def _get_price_total_and_subtotal_model_tax_config(self, price_unit, quantity, discount, currency, product, partner, taxes, move_type, discount_amt, company):
-        res = super(AccountMoveLine, self)._get_price_total_and_subtotal_model(price_unit=price_unit, quantity=quantity, discount=discount, currency=currency, product=product, partner=partner, taxes=taxes, move_type=move_type)
-        force_sign = -1 if move_type in ('out_invoice', 'in_refund', 'out_receipt') else 1
-        line_discount_price_unit = (price_unit * (1 - (discount / 100.0)))
-        subtotal = quantity * line_discount_price_unit
-        res_config = company.tax_discount_policy or False
-        res['price_tax'] = 0
-        res['price_tax_discount'] = 0
-        # res['price_total'] = subtotal
-        # res['price_subtotal'] = subtotal
-        sub_amount = self.get_subtotal_amount()
-        res['price_subtotal'] = sub_amount - self.discount_amt
-        if res_config == 'untax':
-            subtotal = subtotal - discount_amt
-            if taxes:
-                taxes_res = taxes._origin.with_context(force_sign=force_sign).compute_all(subtotal, quantity=1, currency=currency, product=product, partner=partner, is_refund=move_type in ('out_refund', 'in_refund'))
-                res['price_tax'] = sum(list(map(lambda x: x['amount'], taxes_res['taxes'])))
-                if self.tax_ids.filtered(lambda t: t.amount_type == 'percent' and t.non_luxury_goods):
-                    for tax_data in self.tax_ids:
-                        res['price_tax'] = self.price_subtotal * (11 / tax_data.amount * tax_data.amount / 100)
-                elif self.tax_ids.filtered(lambda t: t.amount_type == 'percent' and not t.non_luxury_goods):
-                    for tax_data in self.tax_ids:
-                        res['price_tax'] = self.price_subtotal * (tax_data.amount / 100)
+    # @api.model
+    # def _get_price_total_and_subtotal_model_tax_config(self, price_unit, quantity, discount, currency, product, partner, taxes, move_type, discount_amt, company):
+    #     res = super(AccountMoveLine, self)._get_price_total_and_subtotal_model(price_unit=price_unit, quantity=quantity, discount=discount, currency=currency, product=product, partner=partner, taxes=taxes, move_type=move_type)
+    #     force_sign = -1 if move_type in ('out_invoice', 'in_refund', 'out_receipt') else 1
+    #     line_discount_price_unit = (price_unit * (1 - (discount / 100.0)))
+    #     subtotal = quantity * line_discount_price_unit
+    #     res_config = company.tax_discount_policy or False
+    #     total_ppn = 0.00
+    #     total_pph = 0.00
+    #     res['price_tax'] = 0
+    #     res['price_tax_discount'] = 0
+    #     # res['price_total'] = subtotal
+    #     # res['price_subtotal'] = subtotal
+    #     sub_amount = self.get_subtotal_amount()
+    #     res['price_subtotal'] = sub_amount - self.discount_amt
+    #     if res_config == 'untax':
+    #         subtotal = subtotal - discount_amt
+    #         if taxes:
+    #             taxes_res = taxes._origin.with_context(force_sign=force_sign).compute_all(subtotal, quantity=1, currency=currency, product=product, partner=partner, is_refund=move_type in ('out_refund', 'in_refund'))
+    #             res['price_tax'] = sum(list(map(lambda x: x['amount'], taxes_res['taxes'])))
+    #             if self.tax_ids.filtered(lambda t: t.amount_type == 'percent' and t.non_luxury_goods):
+    #                 tax_data = self.tax_ids.filtered(lambda t: t.amount_type == 'percent' and t.non_luxury_goods)
+    #                 res['price_tax'] += self.price_subtotal * (11 / tax_data.amount * tax_data.amount / 100)
+    #             elif self.tax_ids.filtered(lambda t: t.amount_type == 'percent' and not t.non_luxury_goods):
+    #                 tax_data = self.tax_ids.filtered(lambda t: t.amount_type == 'percent' and not t.non_luxury_goods)
+    #                 res['price_tax'] += self.price_subtotal * (tax_data.amount / 100)
 
-                res['price_tax_discount'] = sum(list(map(lambda x: x['amount'], taxes_res['taxes'])))
-            #     res['price_subtotal'] = taxes_res['total_excluded']
-            #     res['price_total'] = taxes_res['total_included']
-            # else:
-            #     res['price_total'] = subtotal
-            #     res['price_subtotal'] = subtotal
-        elif res_config == 'tax':
-            if taxes:
-                taxes_res = taxes._origin.with_context(force_sign=force_sign).compute_all(subtotal, quantity=1, currency=currency, product=product, partner=partner, is_refund=move_type in ('out_refund', 'in_refund'))                    
-                # res['price_subtotal'] = taxes_res['total_excluded']
-                # res['price_total'] = taxes_res['total_included'] - discount_amt
-                disc_tax_include = 0
-                tax_include = taxes.filtered(lambda r: r.price_include == True)
-                if tax_include:
-                    taxes_in = tax_include._origin.with_context(force_sign=force_sign).compute_all(discount_amt, quantity=1, currency=currency, product=product, partner=partner, is_refund=move_type in ('out_refund', 'in_refund'))
-                    disc_tax_include = sum(list(map(lambda x: x['amount'], taxes_in['taxes'])))
-                    # res['price_total'] = taxes_res['total_included'] - taxes_in['total_included']
-                res['price_tax'] = sum(list(map(lambda x: x['amount'], taxes_res['taxes'])))
-                res['price_tax_discount'] = sum(list(map(lambda x: x['amount'], taxes_res['taxes'])))
-            # else:
-            #     res['price_subtotal'] = subtotal
-            #     res['price_total'] = subtotal - discount_amt     
-        res['price_total'] = res['price_subtotal'] + res['price_tax']
-        if currency:
-            res = {k: currency.round(v) for k, v in res.items()}
-        return res
+    #             res['price_tax_discount'] = sum(list(map(lambda x: x['amount'], taxes_res['taxes'])))
+    #             taxes_res2 = taxes._origin.with_context(force_sign=force_sign, force_price_tax=True).compute_all(taxes_res['total_excluded'] - discount_amt, quantity=1, currency=currency, product=product, partner=partner, is_refund=move_type in ('out_refund', 'in_refund'))
+    #             for tax_line in taxes_res['taxes']:
+    #                 tax = self.env['account.tax'].browse(tax_line['id'])
+    #                 amount = taxes_res2['total_included'] - taxes_res2['total_excluded']
+    #                 if tax.is_ppn:
+    #                     total_ppn += amount
+    #                 elif tax.is_pph:
+    #                     total_pph += amount
+    #         #     res['price_subtotal'] = taxes_res['total_excluded']
+    #         #     res['price_total'] = taxes_res['total_included']
+    #         # else:
+    #         #     res['price_total'] = subtotal
+    #         #     res['price_subtotal'] = subtotal
+    #     elif res_config == 'tax':
+    #         if taxes:
+    #             taxes_res = taxes._origin.with_context(force_sign=force_sign).compute_all(subtotal, quantity=1, currency=currency, product=product, partner=partner, is_refund=move_type in ('out_refund', 'in_refund'))                    
+    #             # res['price_subtotal'] = taxes_res['total_excluded']
+    #             # res['price_total'] = taxes_res['total_included'] - discount_amt
+    #             disc_tax_include = 0
+    #             tax_include = taxes.filtered(lambda r: r.price_include == True)
+    #             if tax_include:
+    #                 taxes_in = tax_include._origin.with_context(force_sign=force_sign).compute_all(discount_amt, quantity=1, currency=currency, product=product, partner=partner, is_refund=move_type in ('out_refund', 'in_refund'))
+    #                 disc_tax_include = sum(list(map(lambda x: x['amount'], taxes_in['taxes'])))
+    #                 # res['price_total'] = taxes_res['total_included'] - taxes_in['total_included']
+    #             res['price_tax'] = sum(list(map(lambda x: x['amount'], taxes_res['taxes'])))
+    #             res['price_tax_discount'] = sum(list(map(lambda x: x['amount'], taxes_res['taxes'])))
+    #         # else:
+    #         #     res['price_subtotal'] = subtotal
+    #         #     res['price_total'] = subtotal - discount_amt     
+    #     res['price_total'] = res['price_subtotal'] + res['price_tax']
+    #     res['ppn_tax'] = total_ppn
+    #     res['pph_tax'] = total_pph
+    #     if currency:
+    #         res = {k: currency.round(v) for k, v in res.items()}
+    #     return res
