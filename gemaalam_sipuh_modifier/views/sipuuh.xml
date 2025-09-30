@@ -20,7 +20,7 @@
                 <field name="petak"/>
                 <field name="tahun_rkt"/>
                 <field name="kode_kayu"/>
-                <field name="kelas_diameter"/>
+                <field name="kelas_diameter" invisible="1"/>
                 <field name="jenis"/>
                 <field name="kelompok_jenis"/>
                 <field name="panjang"/>
@@ -30,10 +30,10 @@
                 <field name="diameter_volume"/>
                 <field name="gerowong_cm"/>
                 <field name="gerowong_persen"/>
-                <field name="standing_stock"/>
+                <field name="standing_stock" invisible="1"/>
                 <field name="kode_skshhk"/>
                 <field name="tanggal_loading"/>
-                <field name="jenis_kayu_fs"/>
+                <field name="jenis_kayu_fs" invisible="1"/>
             </tree>
         </field>
     </record>
@@ -54,7 +54,7 @@
                         <field name="petak"/>
                         <field name="tahun_rkt"/>
                         <field name="kode_kayu"/>
-                        <field name="kelas_diameter"/>
+                        <field name="kelas_diameter" invisible="1"/>
                         <field name="jenis"/>
                         <field name="kelompok_jenis"/>
                         <field name="panjang"/>
@@ -64,10 +64,10 @@
                         <field name="diameter_volume"/>
                         <field name="gerowong_cm"/>
                         <field name="gerowong_persen"/>
-                        <field name="standing_stock"/>
+                        <field name="standing_stock" invisible="1"/>
                         <field name="kode_skshhk"/>
                         <field name="tanggal_loading"/>
-                        <field name="jenis_kayu_fs"/>
+                        <field name="jenis_kayu_fs" invisible="1"/>
                     </group>
                 </sheet>
             </form>
