@@ -1,5 +1,5 @@
 from odoo import api, fields, models, _
-
+from odoo.exceptions import UserError
 
 class DevRmaRma(models.Model):
     _inherit = "dev.rma.rma"
@@ -15,6 +15,13 @@ class DevRmaRma(models.Model):
             # ('branch_id', '=', self.branch_id.id)
         ]
     )
+
+    @api.constrains('location_id')
+    def contsrains_for_location_id(self):
+        for data in self:
+            if not data.location_id:
+                raise UserError(_("Location Cannot be Empty"))
+                
 
     @api.onchange('partner_id', 'branch_id')
     def _onchange_partner_or_branch(self):
