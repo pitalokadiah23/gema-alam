@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- PDF report action -->
+  <record id="action_sipuuh_pdf" model="ir.actions.report">
+    <field name="name">SIPUUH - PDF</field>
+    <field name="model">sipuuh.data</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">gemaalam_sipuh_modifier.report_sipuuh_pdf</field>
+    <field name="report_file">gemaalam_sipuh_modifier.report_sipuuh_pdf</field>
+    <!-- show in Print menu on list & form views -->
+    <field name="binding_model_id" ref="model_sipuuh_data"/>
+    <field name="binding_view_types">list,form</field>
+  </record>
+
+  <!-- QWeb template -->
+  <template id="report_sipuuh_pdf">
+    <t t-call="web.html_container">
+      <t t-call="web.external_layout">
+        <div class="page">
+          <h2 style="margin: 0 0 8px 0;">SIPUUH</h2>
+          <table class="table table-sm table-bordered" style="width:100%; border:1px solid #000; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>PT</th>
+                <th>ID Barcode LHP</th>
+                <th>Nomor LHP</th>
+                <th>Tanggal LHP</th>
+                <th>Petak</th>
+                <th>Tahun RKT</th>
+                <th>Kode Kayu</th>
+                <th>Kelas Diameter</th>
+                <th>Jenis</th>
+                <th>Kelompok Jenis</th>
+                <th>Panjang (m)</th>
+                <th>Diameter Pangkal (cm)</th>
+                <th>Diameter Ujung (cm)</th>
+                <th>Diameter Rata-Rata (cm)</th>
+                <th>Volume (m3)</th>
+                <th>Gerowong (cm)</th>
+                <th>Gerowong (%)</th>
+                <th>Standing Stock</th>
+                <th>Kode SKSHHK</th>
+                <th>Tanggal Loading</th>
+                <th>F/S</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- docs contains all selected records; render them in one table -->
+              <t t-foreach="docs" t-as="o">
+                <tr>
+                  <td><t t-esc="o.no_urut"/></td>
+                  <td><t t-esc="o.perusahaan"/></td>
+                  <td><t t-esc="o.id_barcode_lhp"/></td>
+                  <td><t t-esc="o.nomor_lhp"/></td>
+                  <td><t t-esc="o.tanggal_lhp"/></td>
+                  <td><t t-esc="o.petak"/></td>
+                  <td><t t-esc="o.tahun_rkt"/></td>
+                  <td><t t-esc="o.kode_kayu"/></td>
+                  <td><t t-esc="o.kelas_diameter"/></td>
+                  <td><t t-esc="o.jenis"/></td>
+                  <td><t t-esc="o.kelompok_jenis"/></td>
+                  <td><t t-esc="o.panjang"/></td>
+                  <td><t t-esc="o.diameter_pangkal"/></td>
+                  <td><t t-esc="o.diameter_ujung"/></td>
+                  <td><t t-esc="o.diameter_rata_rata"/></td>
+                  <td><t t-esc="o.diameter_volume"/></td>
+                  <td><t t-esc="o.gerowong_cm"/></td>
+                  <td><t t-esc="o.gerowong_persen"/></td>
+                  <td><t t-esc="o.standing_stock"/></td>
+                  <td><t t-esc="o.kode_skshhk"/></td>
+                  <td><t t-esc="o.tanggal_loading"/></td>
+                  <td><t t-esc="o.jenis_kayu_fs"/></td>
+                </tr>
+              </t>
+            </tbody>
+          </table>
+        </div>
+      </t>
+    </t>
+  </template>
+
+    <record id="sipuuh_export_pdf_server_action" model="ir.actions.server">
+    <field name="name">Print PDF</field>
+    <field name="model_id" ref="model_sipuuh_data"/>
+    <field name="state">code</field>
+    <field name="binding_model_id" ref="model_sipuuh_data"/>
+    <field name="binding_view_types">list,form</field>
+    <field name="code">
+    action = env['sipuuh.data'].browse(env.context.get('active_ids', [])).action_export_pdf()
+    </field>
+</record>
+
+
+</odoo>

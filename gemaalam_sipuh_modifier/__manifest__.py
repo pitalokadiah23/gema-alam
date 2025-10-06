@@ -26,7 +26,8 @@
     'data': [
         'security/ir.model.access.csv',
         'data/sequence.xml',
-        'views/sipuuh.xml'
+        'views/sipuuh.xml',
+        'views/pdf_sipuuh.xml'
     ],
     'qweb': [
     ],

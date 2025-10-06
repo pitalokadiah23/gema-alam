@@ -20,7 +20,7 @@
                 <field name="petak"/>
                 <field name="tahun_rkt"/>
                 <field name="kode_kayu"/>
-                <field name="kelas_diameter" invisible="1"/>
+                <field name="kelas_diameter"/>
                 <field name="jenis"/>
                 <field name="kelompok_jenis"/>
                 <field name="panjang"/>
@@ -30,10 +30,10 @@
                 <field name="diameter_volume"/>
                 <field name="gerowong_cm"/>
                 <field name="gerowong_persen"/>
-                <field name="standing_stock" invisible="1"/>
+                <field name="standing_stock"/>
                 <field name="kode_skshhk"/>
                 <field name="tanggal_loading"/>
-                <field name="jenis_kayu_fs" invisible="1"/>
+                <field name="jenis_kayu_fs"/>
             </tree>
         </field>
     </record>
@@ -44,6 +44,18 @@
         <field name="model">sipuuh.data</field>
         <field name="arch" type="xml">
             <form string="SIPUUH Data" create="false" edit="false">
+                <header>
+                    <button name="action_export_xlsx"
+                            string="Export Excel"
+                            type="object"
+                            class="btn-primary"/>
+
+                    <button name="action_export_pdf"
+                            type="object"
+                            class="btn-secondary"
+                            string="Print PDF"/>
+
+                </header>
                 <sheet>
                     <group>
                         <field name="no_urut"/>
@@ -71,6 +83,17 @@
                     </group>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <record id="sipuuh_export_xlsx_server_action" model="ir.actions.server">
+        <field name="name">Export Excel</field>
+        <field name="model_id" ref="model_sipuuh_data"/>
+        <field name="state">code</field>
+        <field name="binding_model_id" ref="model_sipuuh_data"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="code">
+    action = env['sipuuh.data'].browse(env.context.get('active_ids', [])).action_export_xlsx()
         </field>
     </record>
 
