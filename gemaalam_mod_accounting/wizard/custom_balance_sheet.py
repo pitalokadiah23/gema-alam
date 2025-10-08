@@ -406,7 +406,8 @@ class BalanceSheetView(models.TransientModel):
                         'init_balance': data.get('init_balance', False),
                         'used_context': {
                                             'journal_ids': False,
-                                            'branch_ids': False,
+                                            'branch_ids': data.get('branch_ids'),
+                                            'branch_ids_comparison': data.get('branch_ids_comparison'),
                                             'state': filters['target_move'].lower(),
                                             'date_from': False if 'Balance Sheet' in tag else data['date_from'],
                                             'date_to': data['date_to'],
@@ -949,7 +950,8 @@ class BalanceSheetView(models.TransientModel):
                     'display_account': r.display_account if r.budget == 'off' else 'all',
                     'model': self,
                     'journals': r.journal_ids,
-                    'branchs': r.branch_ids,
+                    'branch_ids': r.branch_ids,
+                    'branch_ids_comparison': r.branch_ids_comparison,
                     'target_move': r.target_move,
                     'accounts': r.account_ids,
                     'account_tags': r.account_tag_ids,
@@ -1035,7 +1037,12 @@ class BalanceSheetView(models.TransientModel):
             
             list_cop_names.append(company_id.name)
             list_cop_ids.append(company_id.id)
-            filters = self._get_filter(option, company_id, tag)                    
+            filters = self._get_filter(option, company_id, tag)
+            list_data_branch = []
+            if data.get('branch_ids_comparison'):
+                list_data_branch = data.get('branch_ids_comparison')
+                data['comparison'] = len(data.get('branch_ids_comparison'))
+            data['branch_ids_comparison'] = self.env['res.branch']
             datareport = {}
             if data.get('comp_detail') == 'custom_comp':
                 data['comparison'] +=1
@@ -1189,15 +1196,19 @@ class BalanceSheetView(models.TransientModel):
                 numb_comp = data['comparison'] + 1
                 for numb_comp in range(0,data['comparison'] + 1):
                     if numb_comp > 0:
-                        if data.get('previous'):
-                            get_filter_date = self._get_dates_previous_period(data, data.get('comp_detail'))
-                        else:
-                            if data.get('comp_detail') == 'custom_comp':
+                        if len(list_data_branch) == numb_comp:
+                            continue
+                        if not list_data_branch:
+                            if data.get('previous'):
                                 get_filter_date = self._get_dates_previous_period(data, data.get('comp_detail'))
                             else:
-                                get_filter_date = self._get_dates_previous_year(data, data.get('comp_detail'))
+                                if data.get('comp_detail') == 'custom_comp':
+                                    get_filter_date = self._get_dates_previous_period(data, data.get('comp_detail'))
+                                else:
+                                    get_filter_date = self._get_dates_previous_year(data, data.get('comp_detail'))
                         date_comp = fields.Date.from_string(get_filter_date['date_from'])
-
+                        if list_data_branch:
+                            data.update({'branch_ids_comparison' : list_data_branch[numb_comp]})
                         data.update({
                                     'date_from': False if 'Balance Sheet' in tag else fields.Date.from_string(get_filter_date['date_from']),
                                     'date_to': data.get('date_to') if data.get('opening_balance_comparasion') else fields.Date.from_string(get_filter_date['date_to']),
@@ -1215,6 +1226,8 @@ class BalanceSheetView(models.TransientModel):
                                         })
                             filters.update({'date_from': False})                            
                     else:
+                        if list_data_branch:
+                            data.update({'branch_ids_comparison' : list_data_branch[numb_comp]})
                         get_filter_date = self._init_filter_date(data, data.get('comp_detail'))
                         date_comp = fields.Date.from_string(get_filter_date['date_from'])
                         data.update({
@@ -1225,7 +1238,10 @@ class BalanceSheetView(models.TransientModel):
                                         'date_from': False if 'Balance Sheet' in tag else fields.Date.from_string(get_filter_date['date_from']),
                                         'date_to': fields.Date.from_string(get_filter_date['date_to']),
                                     })
-                    d_report = self.rec_report(get_filter_date['string'], company_id, data, filters, tag, kw, is_period_value=is_period_value)
+                    string_name_report = filters['branch_ids_comparison'][numb_comp] + ' ' + get_filter_date['string'] if list_data_branch else get_filter_date['string']
+                    string_name_report = filters['branch_ids_comparison'][numb_comp] + ' ' + get_filter_date['string'] if list_data_branch else get_filter_date['string']
+                    d_report = self.rec_report(string_name_report, company_id, data, filters, tag, kw, is_period_value=is_period_value)
+
                     
                     if 'Balance Sheet' in tag:
                         if data.get('comp_detail') == 'today':
@@ -1253,16 +1269,16 @@ class BalanceSheetView(models.TransientModel):
                     if 'currency_id' not in datareport:
                         datareport['currency_id'] = d_report['currency_id']
                     if 'preview_acc' not in datareport:
-                        datareport['preview_acc'] = [get_filter_date['string']]
+                        datareport['preview_acc'] = [string_name_report]
                     else:
-                        datareport['preview_acc'].append(get_filter_date['string'])
+                        datareport['preview_acc'].append(string_name_report)
                     if 'lines' not in datareport:
                         datareport['lines'] = []
                     for x in d_report['bs_lines']:
                         x['rprt_lines']=[]
                         res_tmp_rprt = {}
-                        res_tmp_rprt['report_line'] = get_filter_date['string']
-                        res_tmp_rprt[get_filter_date['string']] = x[get_filter_date['string']]
+                        res_tmp_rprt['report_line'] = string_name_report
+                        res_tmp_rprt[string_name_report] = x[string_name_report]
                         res_tmp_rprt['debit'] = x['debit']
                         res_tmp_rprt['credit'] = x['credit']
                         res_tmp_rprt['balance'] = x['balance']
@@ -1282,14 +1298,14 @@ class BalanceSheetView(models.TransientModel):
                             res_tmp_rprt['usage_percentage'] = (res_tmp_rprt['actual_amount'] / res_tmp_rprt['planned_amount']) * 100 if res_tmp_rprt['planned_amount'] else 0
                             res_tmp_rprt['difference_amount'] = res_tmp_rprt['actual_amount'] - res_tmp_rprt['planned_amount']                            
 
-                        x['rprt_lines'].append({'company' : company_id.name, 'company_id' : company_id.id, company_id.id : {get_filter_date['string'] : res_tmp_rprt}})
+                        x['rprt_lines'].append({'company' : company_id.name, 'company_id' : company_id.id, company_id.id : {string_name_report : res_tmp_rprt}})
 
                         percentage_difference = 'n/a'
                         cek_acc_key = list(filter(lambda y: y['number_id'] == x['number_id'], datareport['lines']))
                         if cek_acc_key:
                             for cek_acc_key_line in (cek_acc_key[0]['rprt_lines']):
                                 if company_id.id in cek_acc_key_line:
-                                    (cek_acc_key_line[company_id.id])[get_filter_date['string']] = res_tmp_rprt
+                                    (cek_acc_key_line[company_id.id])[string_name_report] = res_tmp_rprt
 
                             target_values = []
                             for item in cek_acc_key[0]['rprt_lines']:

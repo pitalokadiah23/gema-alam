@@ -488,8 +488,11 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
                     self.$el.find('.journals').select2({
                         placeholder: ' Journals...',
                     });
-                    self.$el.find('.branchs').select2({
+                    self.$el.find('.branch_ids').select2({
                         placeholder: ' Branchs...',
+                    });
+                    self.$el.find('.branch_ids_comparison').select2({
+                        placeholder: ' Branchs Comparison...',
                     });
                     self.$el.find('.currencies').select2({
                         placeholder: ' Currencies...',
@@ -905,7 +908,7 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
         var branch_ids = [];
         var branch_text = [];
         var branch_res = document.querySelectorAll("[id='branch_res']")
-        var branch_list = $(".branchs").select2('data')
+        var branch_list = $(".branch_ids").select2('data')
         for (var i = 0; i < branch_list.length; i++) {
             if(branch_list[i].element[0].selected === true){
                 branch_ids.push(parseInt(branch_list[i].id))
@@ -925,6 +928,30 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
             }
         }
         filter_data_selected.branch_ids = branch_ids
+
+        var branch_ids_comparison = [];
+        var branch_comparison_text = [];
+        var branch_comparison_res = document.querySelectorAll("[id='branch_comparison_res']")
+        var branch_comparison_list = $(".branch_ids_comparison").select2('data')
+        for (var i = 0; i < branch_comparison_list.length; i++) {
+            if(branch_comparison_list[i].element[0].selected === true){
+                branch_ids_comparison.push(parseInt(branch_comparison_list[i].id))
+                if(branch_comparison_text.includes(branch_comparison_list[i].text) === false){
+                    branch_comparison_text.push(branch_comparison_list[i].text)
+                }
+                for (var j = 0; j < branch_comparison_res.length; j++) {
+                    branch_comparison_res[j].value = branch_comparison_text
+                    branch_comparison_res[j].innerHTML = branch_comparison_res[j].value;
+                }
+            }
+        }
+        if (branch_comparison_list.length == 0){
+            for (var i = 0; i < branch_comparison_res.length; i++) {
+                branch_comparison_res[i].value = ""
+                branch_comparison_res[i].innerHTML = "All";
+            }
+        }
+        filter_data_selected.branch_ids_comparison = branch_ids_comparison
 
         var currency_ids = [];
         var currency_text = [];
@@ -1377,7 +1404,21 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
             document.getElementById("last").value = null;
         }
 
-    
+        if (filter_data_selected.branch_ids_comparison.length){
+            filter_data_selected.branch_ids = []
+            filter_data_selected.analytic_group_ids = ""
+            filter_data_selected.budget = "Off"
+            filter_data_selected.budget_new = "Off"
+            filter_data_selected.consolidate = "Off"
+            filter_data_selected.entities_comparison = "Off"
+            filter_data_selected.opening_balance_comparasion = null
+            filter_data_selected.closing_balance_filter = "Off"
+            filter_data_selected.previous = null
+            filter_data_selected.current_period = null
+            filter_data_selected.comparison = null
+            filter_data_selected.ytd_new = 'off'
+        }
+
         var integerComparison = parseInt(filter_data_selected.comparison);
         if (integerComparison > 11) {
             return alert("Cannot apply comparison more than 11!");
@@ -1407,7 +1448,10 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
             $(".journals-filter").css('display', 'initial');
         }
         if (filter_data_selected.branch_ids.length != 0) {
-            $(".branchs-filter").css('display', 'initial');
+            $(".branch_ids-filter").css('display', 'initial');
+        }
+        if (filter_data_selected.branch_ids_comparison.length != 0) {
+            $(".branch_ids_comparison-filter").css('display', 'initial');
         }
         if (filter_data_selected.currency_ids.length != 0) {
             $(".currencies-filter").css('display', 'initial');
@@ -1447,6 +1491,8 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
         if (filter_data_selected.ytd_new != "off") {
             $(".ytd-filter").css('display', 'initial');
         }
+
+        console.log(filter_data_selected, '1111111');
 
         rpc.query({
             model: 'ctm.dynamic.balance.sheet.report',
@@ -1560,6 +1606,13 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
         }
         filter_data_selected.branch_ids = []
 
+        var branch_comparison_res = document.querySelectorAll("[id='branch_comparison_res']")
+        for (var i = 0; i < branch_comparison_res.length; i++) {
+            branch_comparison_res[i].value = "All"
+            branch_comparison_res[i].innerHTML = "All";
+        }
+        filter_data_selected.branch_ids_comparison = []
+
         var currency_res = document.querySelectorAll("[id='currency_res']")
         for (var i = 0; i < currency_res.length; i++) {
             currency_res[i].value = "All"
@@ -1658,14 +1711,16 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
         for (var i = 0; i < debit_credit_selection.options.length; i++) {
             debit_credit_selection.options[i].selected = false;
         }
-        filter_data_selected.debit_credit = "Off"
+        // filter_data_selected.debit_credit = "Off"
 
-        var branch_res = document.querySelectorAll("[id='branch_res']")
-        for (var i = 0; i < branch_res.length; i++) {
-            branch_res[i].value = "All"
-            branch_res[i].innerHTML = "All";
-        }
-        filter_data_selected.branch_ids = []
+        // var branch_res = document.querySelectorAll("[id='branch_res']")
+        // for (var i = 0; i < branch_res.length; i++) {
+        //     branch_res[i].value = "All"
+        //     branch_res[i].innerHTML = "All";
+        // }
+        // filter_data_selected.branch_ids = []
+
+        filter_data_selected.debit_credit = "Off" 
 
         filter_data_selected.account_tag_ids = []
         filter_data_selected.analytic_tag_ids = []
