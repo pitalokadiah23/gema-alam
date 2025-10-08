@@ -530,6 +530,9 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
                     self.$el.find('.budget-new').select2({
                         placeholder: 'budget...',
                     });
+                    self.$el.find('.ytd-new').select2({
+                        placeholder: 'To Date...',
+                    });
                     self.$el.find('.debit_credit').select2({
                         placeholder: 'Debit & Credit...',
                     });
@@ -636,6 +639,7 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
                     all_account : datas.filters.all_account,
                     curr_list : datas['curr_list'],
                     comparison : datas.filters.comparison,
+                    ytd_new : datas.ytd_new,
                 }));
                 var compressedData = LZString.compressToUTF16(JSON.stringify(datas));
                 sessionStorage.setItem('data_bs_pnl', compressedData);                
@@ -690,7 +694,10 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
                                 selectedTo.isSameOrBefore(currentYearEnd);
                         }
 
-                        $("th.td_date_to, td.td_date_to").toggle(isWithinCurrentYear);
+                        console.log(datas, '111111111');
+                        var shouldShow = isWithinCurrentYear && (datas.filters.comparison == null || datas.filters.comparison == false) && (datas.filters.ytd_new == "on");
+
+                        $("th.td_date_to, td.td_date_to").toggle(shouldShow);
 
                     } else {
                         $("th.td_date_to, td.td_date_to").toggle(false);
@@ -1175,50 +1182,6 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
                 comp_detail_res.value = "custom_comp";
                 comp_detail_res.innerHTML = comp_detail_res.value;
             }
-
-            // console.log(filter_data_selected, 'filter_data_selected');
-
-            // var isWithinCurrentYear = false;
-
-            // if (filter_data_selected.comp_detail) {
-            //     switch (filter_data_selected.comp_detail) {
-            //         case "month":
-            //         case "quarter":
-            //         case "today":
-            //         case "custom_comp":
-            //             // These are within current year (assuming custom_comp dates checked separately)
-            //             isWithinCurrentYear = true;
-            //             break;
-            //         default:
-            //             isWithinCurrentYear = false;
-            //     }
-
-            //     // Extra check for custom_comp with actual dates
-            //     if (filter_data_selected.comp_detail === "custom_comp" &&
-            //         filter_data_selected.date_from && filter_data_selected.date_to) {
-                    
-            //         var currentYearStart = moment().startOf('year');
-            //         var currentYearEnd = moment().endOf('year');
-            //         var selectedFrom = moment(filter_data_selected.date_from, 'YYYY-MM-DD');
-            //         var selectedTo = moment(filter_data_selected.date_to, 'YYYY-MM-DD');
-                    
-            //         isWithinCurrentYear = selectedFrom.isSameOrAfter(currentYearStart) &&
-            //                               selectedTo.isSameOrBefore(currentYearEnd);
-            //     }
-            // }
-
-            // console.log(filter_data_selected, 'filter_data_selected');
-
-            // // Show/hide <td> with your target class
-            // if (isWithinCurrentYear) {
-            //     console.log('SHOW');
-            //     $("th.td_date_to").show();
-            //     $("td.td_date_to").show();
-            // } else {
-            //     console.log('HIDE');
-            //     $("th.td_date_to").hide();
-            //     $("td.td_date_to").hide();
-            // }
         }
 
         else if (list_item_selected.length == 0) {
@@ -1377,6 +1340,15 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
             }
         }
 
+        if ($(".ytd-new").length) {
+            var ytd_res = document.querySelectorAll("[id='ytd_new_res']");
+            var ytd_value = $(".ytd-new").last().val() || "off";
+            filter_data_selected.ytd_new = ytd_value;
+            ytd_res.forEach(function (el) {
+                el.textContent = ytd_value;
+            });
+        }
+
         if ($(".debit_credit").length) {
             var debit_credit_res = document.querySelectorAll("[id='debit_credit_res']")
             filter_data_selected.debit_credit = $(".debit_credit")[1].value
@@ -1470,6 +1442,10 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
 
         if (filter_data_selected.debit_credit != "Off") {
             $(".debit-credit-filter").css('display', 'initial');
+        }
+
+        if (filter_data_selected.ytd_new != "off") {
+            $(".ytd-filter").css('display', 'initial');
         }
 
         rpc.query({
@@ -1659,6 +1635,19 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
             budget_selection.options[i].selected = false;
         }
         filter_data_selected.budget_new = "Off"
+
+        var ytd_res = document.querySelectorAll("[id='ytd_new_res']");
+        for (var i = 0; i < ytd_res.length; i++) {
+            ytd_res[i].value = "off";
+            ytd_res[i].innerHTML = "off";
+        }
+
+        var ytd_selection = document.getElementById('ytd_new');
+        for (var i = 0; i < ytd_selection.options.length; i++) {
+            ytd_selection.options[i].selected = false;
+        }
+
+        filter_data_selected.ytd_new = "off";
 
         var debit_credit_res = document.querySelectorAll("[id='debit_credit_res']")
         for (var i = 0; i < debit_credit_res.length; i++) {

@@ -22,6 +22,11 @@ except ImportError:
 class BalanceSheetView(models.TransientModel):
     _inherit = 'ctm.dynamic.balance.sheet.report'
 
+    ytd_new = fields.Selection([
+        ('off', 'YTD Off'),
+        ('on', 'YTD On'),
+    ], string='YTD', default='off')
+
     def _compute_account_balance_ytd(self, accounts):
         """Compute YTD balance for the provided accounts (from Jan 1 to yesterday)."""
 
@@ -937,7 +942,6 @@ class BalanceSheetView(models.TransientModel):
                      }            
         return res_result
 
-
     @api.model
     def view_report(self, option, tag, is_period_value=False, **kw):
         r = self.env['ctm.dynamic.balance.sheet.report'].search([('id', '=', option[0])])
@@ -1534,3 +1538,27 @@ class BalanceSheetView(models.TransientModel):
                 'active_company': self.env.company.name,
                 'ojk_report_name': ojk_report_name
             }
+
+    @api.model
+    def _get_filter_data(self, option, company_id, tag):
+        filter_dict = super(BalanceSheetView, self)._get_filter_data(option, company_id, tag)
+
+        r = self.env['ctm.dynamic.balance.sheet.report'].browse(option[0])
+
+        filter_dict.update({
+            'ytd_new': r.ytd_new,
+        })
+
+        return filter_dict
+
+    @api.model
+    def _get_filter(self, option, company_id, tag):
+        filters = super(BalanceSheetView, self)._get_filter(option, company_id, tag)
+        data = self._get_filter_data(option, company_id, tag)
+
+        if data.get('ytd_new'):
+            filters['ytd_new'] = data.get('ytd_new')
+        else:
+            filters['ytd_new'] = 'off'
+
+        return filters

@@ -46,7 +46,30 @@
             </td>
         </xpath>
     </t>
+    <t t-extend="Gemaalamcustom_DfrFilterView" t-inherit="equip3_accounting_reports.custom_DfrFilterView" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[contains(@class, 'search-budget-new')]" position="after">
+            <div class="search-ytd-new" style="width:100%;">
+                <a type="button" class="dropdown-toggle dropdown-item" data-toggle="dropdown" style="width:100%;">
+                    <span class="fa fa-filter filter-content" style="float: left;"></span>
+                    <span class="filter-content" style="float: left;">&#160;To Date: </span>
+                    <span id="ytd_new_res"></span>
+                </a>
+                <select id="ytd_new" class="dropdown-menu ytd-new" name="ytd[]" style="width:100%;">
+                    <div role="separator" class="dropdown-divider"></div>
+                    <option value="off">Off</option>
+                    <option value="on">On</option>
+                </select>
+            </div>
+        </xpath>
 
+        <xpath expr="//div[@class='active-filter']" position="inside">
+            <a class="ytd-filter a-active-filter">
+                <span class="fa fa-calendar"></span>
+                <t>To Date: </t>
+                <span id="ytd_new_res"/>
+            </a>
+        </xpath>
+    </t>
 </templates>
 
 <!-- <?xml version="1.0" encoding="utf-8"?>
