@@ -18,7 +18,7 @@
         'stock',
         'purchase',
         'equip3_purchase_masterdata',
-        'equip3_purchase_operation',
+        'equip3_purchase_other_operation',
         'equip3_other_operation',
         'purchase_request',
         'equip3_purchase_asset',
