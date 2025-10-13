@@ -1,0 +1,130 @@
+<odoo>
+<data>
+
+    <record id="report_model_view_sipuuh" model="ir.ui.view">
+        <field name="name">report.model.view.sipuuh.form</field>
+        <field name="model">report.model.view.sipuuh</field>
+        <field name="priority" eval="40"/>
+        <field name="arch" type="xml">
+            <form string="SIPUUH Report Generator" >
+                <div class="o_control_panel">
+                    <header>
+                        <button name="action_render_rekap_html"
+                                type="object"
+                                string="Apply"
+                                class="oe_highlight"/>
+                        <button name="action_export_rekap_xlsx"
+                                type="object"
+                                class="btn-primary"
+                                string="Export Excel"/>
+                        <button name="action_print_rekap_pdf" type="object" class="btn-secondary" string="Print PDF"/>
+                    </header>
+                </div>
+                <div class="o_setting_container">
+                    <div class="settings_tab"/>
+                    <div class="settings">
+                            <div class="row mt16 o_settings_container">
+                                <div class="col-14 col-lg-6 o_setting_box">
+                                    <div class="o_setting_right_pane">
+                                        <div class="content-group">
+                                            <div class="row mt16">
+                                                <label for="perusahaan_id" string="Company" class="col-lg-3 o_light_label"/>
+                                                <field name="perusahaan_id" required="1"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-14 col-lg-6 o_setting_box">
+                                    <div class="o_setting_right_pane">
+                                        <div class="content-group">
+                                            <div class="row mt16">
+                                                <label for="date_from" string="Date From" class="col-lg-3 o_light_label"/>
+                                                <field name="date_from"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-14 col-lg-6 o_setting_box">
+                                    <div class="o_setting_right_pane">
+                                        <div class="content-group">
+                                            <div class="row mt16">
+                                                <label for="date_to" string="Date To" class="col-lg-3 o_light_label"/>
+                                                <field name="date_to" required="1"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <field name="report_table" options="{'sanitize': False, 'strip_style': False}" readonly="1"/>
+                            </div>
+                    </div>
+                </div>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- Report action -->
+    <report
+        id="action_sipuuh_rekap_pdf"
+        model="report.model.view.sipuuh"
+        string="Rekap SIPUUH"
+        report_type="qweb-pdf"
+        name="gemaalam_sipuh_modifier.report_sipuuh_rekap_pdf"
+        file="gemaalam_sipuh_modifier.report_sipuuh_rekap_pdf"
+    />
+
+    <template id="report_sipuuh_rekap_pdf">
+    <t t-call="web.html_container">
+        <t t-foreach="docs" t-as="o">
+        <div class="page">
+            <div style="font-family: Arial, sans-serif;">
+            <!-- Header (adjust text as you like) -->
+            <h3 style="margin:0 0 6px 0; text-align:center;">
+                REKAP SIPUUH — <t t-esc="o.perusahaan_id or '-'"/>
+            </h3>
+            <p style="text-align:center; margin:0 0 10px 0; font-size:12px;">
+                Periode:
+                <t t-esc="o.date_from and o.date_from.strftime('%d/%m/%Y') or ''"/> s/d
+                <t t-esc="o.date_to and o.date_to.strftime('%d/%m/%Y') or ''"/>
+            </p>
+
+            <!-- Your fully-styled inline table -->
+            <!-- IMPORTANT: your model method must have filled o.report_table with complete inline-styled HTML -->
+            <t t-raw="o.report_table"/>
+
+            <!-- Optional sign area -->
+            <div style="margin-top:20px; font-size:12px; display:flex; justify-content:space-between;">
+                <div style="width:30%; text-align:center;">
+                <div>Dibuat Oleh,</div><div style="height:50px;"></div><div>(__________________)</div>
+                </div>
+                <div style="width:30%; text-align:center;">
+                <div>Diperiksa Oleh,</div><div style="height:50px;"></div><div>(__________________)</div>
+                </div>
+                <div style="width:30%; text-align:center;">
+                <div>Diketahui Oleh,</div><div style="height:50px;"></div><div>(__________________)</div>
+                </div>
+            </div>
+            </div>
+        </div>
+        </t>
+    </t>
+    </template>
+
+    <!-- Action -->
+    <record id="action_report_model_view_sipuuh" model="ir.actions.act_window">
+        <field name="name">SIPUUH Data Export</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">report.model.view.sipuuh</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+    </record>
+
+    <menuitem name="Portal Export SIPUUH"    
+        id="menu_sipuuh_wizard"
+        action="action_report_model_view_sipuuh"
+        sequence="2"/>
+
+</data>
+</odoo>

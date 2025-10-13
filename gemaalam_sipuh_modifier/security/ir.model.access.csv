@@ -1,2 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_sipuuh_data,access.sipuuh.data,model_sipuuh_data,,1,1,1,1
+access_report_model_view_sipuuh,access.report.model.view.sipuuh,model_report_model_view_sipuuh,,1,1,1,1
