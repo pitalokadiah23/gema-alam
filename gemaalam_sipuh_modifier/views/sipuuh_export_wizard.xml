@@ -121,8 +121,9 @@
         <field name="target">inline</field>
     </record>
 
-    <menuitem name="Portal Export SIPUUH"    
+    <menuitem name="Report SIPUUH"    
         id="menu_sipuuh_wizard"
+        parent='gemaalam_sipuh_modifier.menu_sipuuh_root'
         action="action_report_model_view_sipuuh"
         sequence="2"/>
 

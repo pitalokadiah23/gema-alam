@@ -97,9 +97,15 @@
         </field>
     </record> -->
 
+    <menuitem name="SIPUUH"    
+        id="menu_sipuuh_root"
+        sequence="1"/>
+
     <menuitem name="Portal SIPUUH"    
         id="menu_sipuuh"
+        parent='gemaalam_sipuh_modifier.menu_sipuuh_root'
         action="action_sipuuh_data"
         sequence="1"/>
+
 
 </odoo>
