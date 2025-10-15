@@ -12,7 +12,7 @@
     'website': "http://www.yourcompany.com",
 
     'category': 'Uncategorized',
-    'version': '0.1',
+    'version': '1.0.2',
 
     'depends': [
         'base',

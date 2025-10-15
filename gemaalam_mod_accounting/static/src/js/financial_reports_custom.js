@@ -494,6 +494,9 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
                     self.$el.find('.branch_ids_comparison').select2({
                         placeholder: ' Branchs Comparison...',
                     });
+                    self.$el.find('.analytic-groups-comparison').select2({
+                        placeholder: ' Analytic Groups Comparison...',
+                    });
                     self.$el.find('.currencies').select2({
                         placeholder: ' Currencies...',
                     });
@@ -953,6 +956,33 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
         }
         filter_data_selected.branch_ids_comparison = branch_ids_comparison
 
+        var analytic_groups_comparison_ids = [];
+        var analytic_groups_comparison_text = [];
+        var analytic_groups_comparison_res = document.querySelectorAll("[id='analytic_groups_comparison_res']");
+        var analytic_groups_comparison_list = $(".analytic-groups-comparison").select2('data');
+
+        for (var i = 0; i < analytic_groups_comparison_list.length; i++) {
+            if (analytic_groups_comparison_list[i].element[0].selected === true) {
+                analytic_groups_comparison_ids.push(parseInt(analytic_groups_comparison_list[i].id));
+                if (analytic_groups_comparison_text.includes(analytic_groups_comparison_list[i].text) === false) {
+                    analytic_groups_comparison_text.push(analytic_groups_comparison_list[i].text);
+                }
+                for (var j = 0; j < analytic_groups_comparison_res.length; j++) {
+                    analytic_groups_comparison_res[j].value = analytic_groups_comparison_text;
+                    analytic_groups_comparison_res[j].innerHTML = analytic_groups_comparison_res[j].value;
+                }
+            }
+        }
+
+        if (analytic_groups_comparison_list.length == 0) {
+            for (var i = 0; i < analytic_groups_comparison_res.length; i++) {
+                analytic_groups_comparison_res[i].value = "";
+                analytic_groups_comparison_res[i].innerHTML = "All";
+            }
+        }
+
+        filter_data_selected.analytic_groups_comparison = analytic_groups_comparison_ids;
+
         var currency_ids = [];
         var currency_text = [];
         var currency_res = document.querySelectorAll("[id='currency_res']")
@@ -1404,19 +1434,37 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
             document.getElementById("last").value = null;
         }
 
-        if (filter_data_selected.branch_ids_comparison.length){
-            filter_data_selected.branch_ids = []
-            filter_data_selected.analytic_group_ids = ""
-            filter_data_selected.budget = "Off"
-            filter_data_selected.budget_new = "Off"
-            filter_data_selected.consolidate = "Off"
-            filter_data_selected.entities_comparison = "Off"
-            filter_data_selected.opening_balance_comparasion = null
-            filter_data_selected.closing_balance_filter = "Off"
-            filter_data_selected.previous = null
-            filter_data_selected.current_period = null
-            filter_data_selected.comparison = null
-            filter_data_selected.ytd_new = 'off'
+        if (filter_data_selected.branch_ids_comparison.length) {
+            filter_data_selected.analytic_groups_comparison = [];
+            filter_data_selected.branch_ids = [];
+            filter_data_selected.analytic_group_ids = "";
+            filter_data_selected.budget = "Off";
+            filter_data_selected.budget_new = "Off";
+            filter_data_selected.consolidate = "Off";
+            filter_data_selected.entities_comparison = "Off";
+            filter_data_selected.opening_balance_comparasion = null;
+            filter_data_selected.closing_balance_filter = "Off";
+            filter_data_selected.previous = null;
+            filter_data_selected.current_period = null;
+            filter_data_selected.comparison = null;
+            filter_data_selected.ytd_new = "off";
+        }
+
+        if (filter_data_selected.analytic_groups_comparison.length) {
+            filter_data_selected.analytic_ids = [];
+            filter_data_selected.analytic_group_ids = [];
+            filter_data_selected.analytic_tag_ids = [];
+            filter_data_selected.branch_ids_comparison = [];
+            filter_data_selected.budget = "Off";
+            filter_data_selected.budget_new = "Off";
+            filter_data_selected.consolidate = "Off";
+            filter_data_selected.entities_comparison = "Off";
+            filter_data_selected.opening_balance_comparasion = null;
+            filter_data_selected.closing_balance_filter = "Off";
+            filter_data_selected.previous = null;
+            filter_data_selected.current_period = null;
+            filter_data_selected.comparison = null;
+            filter_data_selected.ytd_new = 'off';
         }
 
         var integerComparison = parseInt(filter_data_selected.comparison);
@@ -1452,6 +1500,9 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
         }
         if (filter_data_selected.branch_ids_comparison.length != 0) {
             $(".branch_ids_comparison-filter").css('display', 'initial');
+        }
+        if (filter_data_selected.analytic_groups_comparison.length != 0) {
+            $(".analytical_group_comparison-filter").css('display', 'initial');
         }
         if (filter_data_selected.currency_ids.length != 0) {
             $(".currencies-filter").css('display', 'initial');
@@ -1612,6 +1663,14 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
             branch_comparison_res[i].innerHTML = "All";
         }
         filter_data_selected.branch_ids_comparison = []
+
+        var analytic_groups_comparison_res = document.querySelectorAll("[id='analytic_groups_comparison_res']");
+        for (var i = 0; i < analytic_groups_comparison_res.length; i++) {
+            analytic_groups_comparison_res[i].value = "All";
+            analytic_groups_comparison_res[i].innerHTML = "All";
+        }
+
+        filter_data_selected.analytic_groups_comparison = [];
 
         var currency_res = document.querySelectorAll("[id='currency_res']")
         for (var i = 0; i < currency_res.length; i++) {

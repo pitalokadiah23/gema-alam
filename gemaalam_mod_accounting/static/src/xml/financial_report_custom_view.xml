@@ -61,12 +61,34 @@
                 </select>
             </div>
         </xpath>
+        <xpath expr="//div[contains(@class, 'analytics_tags_filter')]" position="after">
+            <div class="analytic_groups_comparison_filter" style="width:100%;">
+                <a type="button" class="dropdown-toggle dropdown-item" data-toggle="dropdown" style="width:100%;">
+                    <span class="fa fa-book filter-content" style="float: left;"></span>
+                    <span class="filter-content" style="float: left;">&#160;Analytic Groups Comparison: </span>
+                    <span id="analytic_groups_comparison_res"></span>
+                </a>
+                <select class="dropdown-menu analytic-groups-comparison" name="analytic_groups_comparison[]" multiple="multiple" style="width:100%;">
+                    <t t-foreach="filter_data.analytic_tag_list" t-as="analytic_group">
+                        <option t-attf-value="{{analytic_group[0]}}">
+                            <t t-esc="analytic_group[1]"/>
+                        </option>
+                    </t>
+                </select>
+            </div>
+        </xpath>
 
         <xpath expr="//div[@class='active-filter']" position="inside">
             <a class="ytd-filter a-active-filter">
                 <span class="fa fa-calendar"></span>
                 <t>To Date: </t>
                 <span id="ytd_new_res"/>
+            </a>
+
+            <a class="analytical_group_comparison-filter a-active-filter">
+                <span class="fa fa-book"></span>
+                <span>Analytical Group Comparison: </span>
+                <span id="analytic_groups_comparison_res"></span>
             </a>
         </xpath>
     </t>
