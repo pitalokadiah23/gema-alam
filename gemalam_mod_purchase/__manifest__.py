@@ -15,6 +15,7 @@
     'version': '0.1',
 
     'depends': [
+        'base',
         'stock',
         'purchase',
         'equip3_purchase_masterdata',
@@ -24,11 +25,13 @@
         'equip3_purchase_asset',
         'maintenance',
         'gemaalam_mod_inventory',
+        'gemaalam_mod_accounting',
         ],
 
     'data': [
         'views/purchase_request.xml',
         'views/purchase_order_report_modifier.xml',
+        'views/res_company.xml',
     ],
     'qweb': [
     ],

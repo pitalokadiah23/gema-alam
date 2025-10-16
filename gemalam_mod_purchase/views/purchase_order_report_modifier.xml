@@ -203,4 +203,13 @@
         </xpath>
     </template>
 
+    <template id="report_invoice_signature_ganda_inherit"
+            inherit_id="gemaalam_mod_accounting.report_invoice_signature_ganda">
+        <xpath expr="//p[normalize-space()='Ganda Suriah']" position="replace">
+            <p style="margin:0; text-transform:capitalize;">
+                <t t-esc="o.company_id.po_approver_id.name"/>
+            </p>
+        </xpath>
+    </template>
+
 </odoo>
