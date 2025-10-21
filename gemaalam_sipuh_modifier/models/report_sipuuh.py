@@ -74,244 +74,159 @@ class reportModelViewSipuuh(models.TransientModel):
         # if none matches, you can choose to ignore or map to rimba:
         return None
 
-    # ---------- main action ----------
     def action_render_rekap_html(self):
         """
-        Build the table exactly like the sample:
-        - Columns: Perusahaan | (Jenis Kayu: Meranti[R/L], Rimba Campuran[R/L], Bangkirai[R/L]) | Total
-        - Rows: Saldo Awal, Saldo Akhir
-        Only include sipuuh.data where kode_skshhk is empty/False.
+        Render table exactly like the screenshot:
+        Perusahaan | Nilai | [Meranti(Batang,Vol) | Rimba Campuran(Batang,Vol) | Bangkirai(Batang,Vol)] | Total(Batang,Vol)
+        with two data rows: Saldo Awal, Saldo Akhir
         """
         self.ensure_one()
 
-        comp_name = (self.perusahaan_id or '').strip()
-        dfrom = fields.Datetime.context_timestamp(self, self.date_from).date()
-        dto   = fields.Datetime.context_timestamp(self, self.date_to).date()
+        comp, awal, akhir = self._collect_buckets()
 
-        # Gather all candidate rows (filter company + empty kode_skshhk)
-        Rec = self.env['sipuuh.data'].sudo()
-        candidates = Rec.search([
-            ('perusahaan', '=', comp_name),
-            '|', ('kode_skshhk', '=', False), ('kode_skshhk', '=', ''),
-        ])
+        # totals
+        total_awal_batang  = awal['meranti']['batang'] + awal['rimba']['batang'] + awal['bangkirai']['batang']
+        total_awal_vol     = awal['meranti']['vol']    + awal['rimba']['vol']    + awal['bangkirai']['vol']
+        total_akhir_batang = akhir['meranti']['batang'] + akhir['rimba']['batang'] + akhir['bangkirai']['batang']
+        total_akhir_vol    = akhir['meranti']['vol']    + akhir['rimba']['vol']    + akhir['bangkirai']['vol']
 
-        # Buckets
-        awal = self._empty_bucket()
-        akhir = self._empty_bucket()
+        def fmtn(x): return "{:,.3f}".format(float(x or 0.0))
 
-        for rec in candidates:
-            rec_dt = self._date_of_rec(rec)
-            if not rec_dt:
-                # If no parsable date, skip from dated buckets
-                continue
+        tbl   = 'style="width:100%; border-collapse:collapse; font-size:12px;"'
+        base  = 'style="border:1px solid #000; padding:4px;"'
+        th    = 'style="border:1px solid #000; padding:4px; text-align:center; font-weight:bold;"'
+        td_c  = 'style="border:1px solid #000; padding:4px; text-align:center;"'
+        td_r  = 'style="border:1px solid #000; padding:4px; text-align:right;"'
 
-            k = self._key_for_kelompok(rec.kelompok_jenis)
-            if not k:
-                continue
-
-            vol = float(rec.diameter_volume or 0.0)
-
-            # saldo awal: strictly before date_from
-            if rec_dt < dfrom:
-                awal[k]['batang'] += 1
-                awal[k]['vol']    += vol
-
-            # saldo akhir: up to and including date_to
-            if rec_dt <= dto:
-                akhir[k]['batang'] += 1
-                akhir[k]['vol']    += vol
-
-        def fmtn(x):
-            return "{:,.3f}".format(float(x or 0.0))
-
-        # Inline styles to survive Odoo HTML sanitize
-        tbl='style="width:100%; border-collapse:collapse; font-size:12px;"'
-        th='style="border:1px solid #000; padding:4px; text-align:center; font-weight:bold;"'
-        td='style="border:1px solid #000; padding:4px;"'
-        td_c='style="border:1px solid #000; padding:4px; text-align:center;"'
-        td_r='style="border:1px solid #000; padding:4px; text-align:right;"'
-
-        # Build header with merged cells (rowspans/colspans)
         html = f"""
         <table {tbl}>
-          <thead>
+        <thead>
             <tr>
-              <th {th} rowspan="2" style="width:25%;">Perusahaan</th>
-              <th {th} colspan="6" style="width:65%;">Jenis Kayu</th>
-              <th {th} rowspan="2" style="width:10%;">Total</th>
+            <th {th} rowspan="3" style="width:24%;">Perusahaan</th>
+            <th {th} rowspan="3" style="width:8%;">Nilai</th>
+            <th {th} colspan="6" style="width:54%;">Jenis Kayu</th>
+            <th {th} colspan="2" style="width:14%;">Total</th>
             </tr>
             <tr>
-              <th {th} colspan="2">Kelompok Meranti</th>
-              <th {th} colspan="2">Kelompok Rimba Campuran</th>
-              <th {th} colspan="2">Kelompok Bangkirai</th>
+            <th {th} colspan="2">Kelompok Meranti</th>
+            <th {th} colspan="2">Kelompok Rimba Campuran</th>
+            <th {th} colspan="2">Kelompok Bangkirai</th>
+            <th {th} rowspan="1"></th>
+            <th {th} rowspan="1"></th>
             </tr>
             <tr>
-              <th {th}></th>
-              <th {th}>Batang</th>
-              <th {th}>Volume (M3)</th>
-              <th {th}>Batang</th>
-              <th {th}>Volume (M3)</th>
-              <th {th}>Batang</th>
-              <th {th}>Volume (M3)</th>
-              <th {th}>Volume (M3)</th>
+            <th {th}>Batang</th>
+            <th {th}>Volume (M3)</th>
+            <th {th}>Batang</th>
+            <th {th}>Volume (M3)</th>
+            <th {th}>Batang</th>
+            <th {th}>Volume (M3)</th>
+            <th {th}>Batang</th>
+            <th {th}>Volume (M3)</th>
             </tr>
-          </thead>
-          <tbody>
-        """
-
-        # Leftmost "Perusahaan" cell spans the two data rows
-        total_awal = awal['meranti']['vol'] + awal['rimba']['vol'] + awal['bangkirai']['vol']
-        total_akhir = akhir['meranti']['vol'] + akhir['rimba']['vol'] + akhir['bangkirai']['vol']
-
-        html += f"""
+        </thead>
+        <tbody>
             <tr>
-              <td {td} rowspan="2" style="vertical-align:middle;">{comp_name}</td>
-              <td {td_c}>Saldo Awal</td>
-              <td {td_r}>{fmtn(awal['meranti']['vol'])}</td>
-              <td {td_c}>{awal['rimba']['batang']}</td>
-              <td {td_r}>{fmtn(awal['rimba']['vol'])}</td>
-              <td {td_c}>{awal['bangkirai']['batang']}</td>
-              <td {td_r}>{fmtn(awal['bangkirai']['vol'])}</td>
-              <td {td_r}>{fmtn(total_awal)}</td>
+            <td {base} rowspan="2" style="vertical-align:middle;">{comp}</td>
+            <td {td_c}>Saldo Awal</td>
+            <td {td_c}>{awal['meranti']['batang']}</td>
+            <td {td_r}>{fmtn(awal['meranti']['vol'])}</td>
+            <td {td_c}>{awal['rimba']['batang']}</td>
+            <td {td_r}>{fmtn(awal['rimba']['vol'])}</td>
+            <td {td_c}>{awal['bangkirai']['batang']}</td>
+            <td {td_r}>{fmtn(awal['bangkirai']['vol'])}</td>
+            <td {td_c}>{total_awal_batang}</td>
+            <td {td_r}>{fmtn(total_awal_vol)}</td>
             </tr>
             <tr>
-              <td {td_c}>Saldo Akhir</td>
-              <td {td_r}>{fmtn(akhir['meranti']['vol'])}</td>
-              <td {td_c}>{akhir['rimba']['batang']}</td>
-              <td {td_r}>{fmtn(akhir['rimba']['vol'])}</td>
-              <td {td_c}>{akhir['bangkirai']['batang']}</td>
-              <td {td_r}>{fmtn(akhir['bangkirai']['vol'])}</td>
-              <td {td_r}>{fmtn(total_akhir)}</td>
+            <td {td_c}>Saldo Akhir</td>
+            <td {td_c}>{akhir['meranti']['batang']}</td>
+            <td {td_r}>{fmtn(akhir['meranti']['vol'])}</td>
+            <td {td_c}>{akhir['rimba']['batang']}</td>
+            <td {td_r}>{fmtn(akhir['rimba']['vol'])}</td>
+            <td {td_c}>{akhir['bangkirai']['batang']}</td>
+            <td {td_r}>{fmtn(akhir['bangkirai']['vol'])}</td>
+            <td {td_c}>{total_akhir_batang}</td>
+            <td {td_r}>{fmtn(total_akhir_vol)}</td>
             </tr>
-          </tbody>
+        </tbody>
         </table>
         """
 
         self.report_table = html
         return True
 
-    # # --- small helper to reuse the same aggregation as HTML ---
-    # def _collect_buckets(self):
-    #     self.ensure_one()
-    #     comp = (self.perusahaan_id or '').strip()
-    #     dfrom = fields.Datetime.context_timestamp(self, self.date_from).date()
-    #     dto   = fields.Datetime.context_timestamp(self, self.date_to).date()
-
-    #     Rec = self.env['sipuuh.data'].sudo()
-    #     rows = Rec.search([
-    #         ('perusahaan', '=', comp),
-    #         '|', ('kode_skshhk', '=', False), ('kode_skshhk', '=', ''),
-    #     ])
-
-    #     def empty():
-    #         return {
-    #             'meranti':   {'batang': 0, 'vol': 0.0},
-    #             'rimba':     {'batang': 0, 'vol': 0.0},
-    #             'bangkirai': {'batang': 0, 'vol': 0.0},
-    #         }
-
-    #     awal, akhir = empty(), empty()
-
-    #     def parse_any_date(s):
-    #         if not s or not isinstance(s, str): return None
-    #         for fmt in ("%Y-%m-%d","%d-%m-%Y","%d/%m/%Y","%Y/%m/%d","%m/%d/%Y","%m-%d-%Y"):
-    #             try: return datetime.strptime(s.strip(), fmt).date()
-    #             except Exception: pass
-    #         return None
-
-    #     def get_date(rec):
-    #         return parse_any_date(rec.tanggal_loading) or parse_any_date(rec.tanggal_lhp)
-
-    #     def key_kelompok(name):
-    #         s = (name or '').lower()
-    #         if 'meranti' in s:   return 'meranti'
-    #         if 'rimba' in s:     return 'rimba'
-    #         if 'bangkirai' in s or 'bankirai' in s: return 'bangkirai'
-    #         return None
-
-    #     for r in rows:
-    #         dt = get_date(r)
-    #         if not dt:
-    #             continue
-    #         k = key_kelompok(r.kelompok_jenis)
-    #         if not k:
-    #             continue
-    #         vol = float(r.diameter_volume or 0.0)
-    #         if dt < dfrom:
-    #             awal[k]['batang'] += 1
-    #             awal[k]['vol']    += vol
-    #         if dt <= dto:
-    #             akhir[k]['batang'] += 1
-    #             akhir[k]['vol']    += vol
-
-    #     return comp, awal, akhir
 
     def action_export_rekap_xlsx(self):
-        """Export the recap as XLSX (same numbers as the HTML table)."""
+        """Export with the same columns as the HTML (incl. Nilai and Total Batang+Volume)."""
         self.ensure_one()
         comp, awal, akhir = self._collect_buckets()
 
-        total_awal  = awal['meranti']['vol'] + awal['rimba']['vol'] + awal['bangkirai']['vol']
-        total_akhir = akhir['meranti']['vol'] + akhir['rimba']['vol'] + akhir['bangkirai']['vol']
+        total_awal_batang  = awal['meranti']['batang'] + awal['rimba']['batang'] + awal['bangkirai']['batang']
+        total_awal_vol     = awal['meranti']['vol']    + awal['rimba']['vol']    + awal['bangkirai']['vol']
+        total_akhir_batang = akhir['meranti']['batang'] + akhir['rimba']['batang'] + akhir['bangkirai']['batang']
+        total_akhir_vol    = akhir['meranti']['vol']    + akhir['rimba']['vol']    + akhir['bangkirai']['vol']
 
-        # workbook in memory
         output = io.BytesIO()
         wb = xlsxwriter.Workbook(output, {'in_memory': True})
         ws = wb.add_worksheet('Rekap')
 
-        # formats
-        hdr = wb.add_format({'bold': True, 'align': 'center', 'valign': 'vcenter',
-                             'border': 1})
+        hdr  = wb.add_format({'bold': True, 'align': 'center', 'valign': 'vcenter', 'border': 1})
+        mid  = wb.add_format({'align': 'center', 'valign': 'vcenter', 'border': 1})
         cell = wb.add_format({'border': 1})
-        num  = wb.add_format({'border': 1, 'align': 'right', 'num_format': '#,##0.000'})
-        mid  = wb.add_format({'border': 1, 'align': 'center'})
+        num  = wb.add_format({'align': 'right', 'border': 1, 'num_format': '#,##0.000'})
 
-        # widths
-        ws.set_column('A:A', 28)   # Perusahaan
-        ws.set_column('B:B', 14)   # label (Saldo)
-        ws.set_column('C:H', 14)
+        # widths: A Perusahaan, B Nilai, C-J data
+        ws.set_column('A:A', 28)
+        ws.set_column('B:B', 12)
+        ws.set_column('C:J', 14)
 
-        # header rows (3 rows)
-        # Row index base (0-based)
+        # header (3 rows)
         r0 = 0
-        ws.merge_range(r0, 0, r0+2, 0, 'Perusahaan', hdr)          # A1:A3
-        ws.merge_range(r0, 1, r0,   6, 'Jenis Kayu', hdr)          # B1:G1
-        ws.merge_range(r0, 7, r0+2, 7, 'Total', hdr)               # H1:H3
+        ws.merge_range(r0, 0, r0+2, 0, 'Perusahaan', hdr)   # A1:A3
+        ws.merge_range(r0, 1, r0+2, 1, 'Nilai', hdr)        # B1:B3
+        ws.merge_range(r0, 2, r0,   7, 'Jenis Kayu', hdr)   # C1:H1
+        ws.merge_range(r0, 8, r0,   9, 'Total', hdr)        # I1:J1
 
-        ws.write(r0+1, 1, '', hdr)  # keeps grid tidy
-        ws.merge_range(r0+1, 2, r0+1, 2, 'Kelompok Meranti', hdr)  # C2
-        ws.merge_range(r0+1, 3, r0+1, 4, 'Kelompok Rimba Campuran', hdr)  # D2:E2
-        ws.merge_range(r0+1, 5, r0+1, 6, 'Kelompok Bangkirai', hdr)       # F2:G2
+        ws.merge_range(r0+1, 2, r0+1, 3, 'Kelompok Meranti', hdr)         # C2:D2
+        ws.merge_range(r0+1, 4, r0+1, 5, 'Kelompok Rimba Campuran', hdr)  # E2:F2
+        ws.merge_range(r0+1, 6, r0+1, 7, 'Kelompok Bangkirai', hdr)       # G2:H2
 
-        ws.write(r0+2, 1, '', hdr)
-        ws.write(r0+2, 2, 'Volume (M3)', hdr)
-        ws.write(r0+2, 3, 'Batang', hdr)
-        ws.write(r0+2, 4, 'Volume (M3)', hdr)
-        ws.write(r0+2, 5, 'Batang', hdr)
-        ws.write(r0+2, 6, 'Volume (M3)', hdr)
+        ws.write(r0+2, 2, 'Batang', hdr)
+        ws.write(r0+2, 3, 'Volume (M3)', hdr)
+        ws.write(r0+2, 4, 'Batang', hdr)
+        ws.write(r0+2, 5, 'Volume (M3)', hdr)
+        ws.write(r0+2, 6, 'Batang', hdr)
+        ws.write(r0+2, 7, 'Volume (M3)', hdr)
+        ws.write(r0+2, 8, 'Batang', hdr)
+        ws.write(r0+2, 9, 'Volume (M3)', hdr)
 
         # data rows
         r = r0 + 3
-        ws.merge_range(r, 0, r+1, 0, comp, mid)        # company spanning two rows
+        ws.merge_range(r, 0, r+1, 0, comp, mid)  # Perusahaan (2 rows)
 
         # Saldo Awal
         ws.write(r, 1, 'Saldo Awal', mid)
-        ws.write_number(r, 2, awal['meranti']['vol'], num)
-        ws.write_number(r, 3, awal['rimba']['batang'], mid)
-        ws.write_number(r, 4, awal['rimba']['vol'], num)
-        ws.write_number(r, 5, awal['bangkirai']['batang'], mid)
-        ws.write_number(r, 6, awal['bangkirai']['vol'], num)
-        ws.write_number(r, 7, total_awal, num)
+        ws.write_number(r, 2, awal['meranti']['batang'], mid)
+        ws.write_number(r, 3, awal['meranti']['vol'], num)
+        ws.write_number(r, 4, awal['rimba']['batang'], mid)
+        ws.write_number(r, 5, awal['rimba']['vol'], num)
+        ws.write_number(r, 6, awal['bangkirai']['batang'], mid)
+        ws.write_number(r, 7, awal['bangkirai']['vol'], num)
+        ws.write_number(r, 8, total_awal_batang, mid)
+        ws.write_number(r, 9, total_awal_vol, num)
 
         # Saldo Akhir
         r += 1
         ws.write(r, 1, 'Saldo Akhir', mid)
-        ws.write_number(r, 2, akhir['meranti']['vol'], num)
-        ws.write_number(r, 3, akhir['rimba']['batang'], mid)
-        ws.write_number(r, 4, akhir['rimba']['vol'], num)
-        ws.write_number(r, 5, akhir['bangkirai']['batang'], mid)
-        ws.write_number(r, 6, akhir['bangkirai']['vol'], num)
-        ws.write_number(r, 7, total_akhir, num)
+        ws.write_number(r, 2, akhir['meranti']['batang'], mid)
+        ws.write_number(r, 3, akhir['meranti']['vol'], num)
+        ws.write_number(r, 4, akhir['rimba']['batang'], mid)
+        ws.write_number(r, 5, akhir['rimba']['vol'], num)
+        ws.write_number(r, 6, akhir['bangkirai']['batang'], mid)
+        ws.write_number(r, 7, akhir['bangkirai']['vol'], num)
+        ws.write_number(r, 8, total_akhir_batang, mid)
+        ws.write_number(r, 9, total_akhir_vol, num)
 
         wb.close()
         output.seek(0)
@@ -326,15 +241,14 @@ class reportModelViewSipuuh(models.TransientModel):
             'res_id': self.id,
             'mimetype': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         })
-
         return {
             'type': 'ir.actions.act_url',
             'url': f'/web/content/{att.id}?download=1',
             'target': 'self',
             'name': fname,
         }
-    
-    # ---- aggregation helpers (reused by XLSX and PDF) ----
+
+
     def _collect_buckets(self):
         """Return (company, awal, akhir) buckets; only kode_skshhk empty."""
         self.ensure_one()
