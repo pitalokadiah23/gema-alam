@@ -32,9 +32,8 @@ class InheritedPurchaseRequest(models.Model):
 
     @api.onchange('line_ids')
     def set_asset_item_id(self):
-        print("Ihate niggers")
         for data in self:
-            if data.mrp_material_to_purchase_id.maintenance_wo_id:
+            if data.mrp_material_to_purchase_id and data.mrp_material_to_purchase_id.maintenance_wo_id:
                 for item in data.mrp_material_to_purchase_id.maintenance_wo_id.task_check_list_ids:
                     if item.equipment_id:
                         data.asset_item_id = item.equipment_id.id
