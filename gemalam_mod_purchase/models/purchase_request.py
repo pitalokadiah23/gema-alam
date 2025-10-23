@@ -13,22 +13,47 @@ class InheritedPurchaseRequest(models.Model):
     asset_code = fields.Char(related='asset_item_id.asset_code')
 
 
+    # @api.model
+    # def create(self, vals):
+    #     # Only derive asset when not explicitly provided
+    #     if vals.get('mr_id'):
+    #         mtp_id = vals.get('mr_id').id
+
+    #         if mtp_id:
+    #             mtp = self.env['material.request'].browse(mtp_id)
+    #             wo = mtp.maintenance_wo_id
+    #             if wo:
+    #                 line = wo.task_check_list_ids.filtered('equipment_id')[:1]
+    #                 if line:
+    #                     vals['asset_item_id'] = line.equipment_id.id
+
+    #     return super(InheritedPurchaseRequest, self).create(vals)
+
     @api.model
     def create(self, vals):
-        # Only derive asset when not explicitly provided
-        if vals.get('mr_id'):
-            mtp_id = vals.get('mr_id').id
+        mr_value = vals.get('mr_id')
+        mtp_id = False
 
-            if mtp_id:
-                mtp = self.env['material.request'].browse(mtp_id)
-                wo = mtp.maintenance_wo_id
-                if wo:
-                    line = wo.task_check_list_ids.filtered('equipment_id')[:1]
-                    if line:
-                        vals['asset_item_id'] = line.equipment_id.id
+        if isinstance(mr_value, int):
+            mtp_id = mr_value
+
+        elif isinstance(mr_value, list) and mr_value and isinstance(mr_value[0], (list, tuple)):
+            # Look for the (6, 0, [ids]) command
+            for cmd in mr_value:
+                if cmd[0] == 6 and len(cmd) > 2:
+                    ids = cmd[2]
+                    mtp_id = ids and ids[0] or False
+                    break
+
+        if mtp_id:
+            mtp = self.env['material.request'].browse(mtp_id)
+            wo = mtp.maintenance_wo_id
+            if wo:
+                line = wo.task_check_list_ids.filtered('equipment_id')[:1]
+                if line:
+                    vals['asset_item_id'] = line.equipment_id.id
 
         return super(InheritedPurchaseRequest, self).create(vals)
-
 
     @api.onchange('line_ids')
     def set_asset_item_id(self):
