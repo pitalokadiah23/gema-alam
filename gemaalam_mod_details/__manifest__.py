@@ -18,7 +18,14 @@
         'account',
         'purchase',
         'stock',
-        'stock_account'
+        'stock_account',
+        'equip3_accounting_masterdata',
+        'equip3_accounting_operation',
+        'dynamic_accounts_report',
+        'equip3_accounting_reports',
+        'general_template',
+        'equip3_accounting_salepurchase_operation',
+        'equip3_accounting_asset',
         ],
 
     'data': [

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- Action to open the wizard -->
+  <record id="action_sipuuh_import_wizard" model="ir.actions.act_window">
+    <field name="name">Import Sipuuh Data</field>
+    <field name="res_model">sipuuh.import.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="context">{}</field>
+  </record>
+
+
+  <menuitem id="menu_sipuuh_import" name="Import Sipuuh Data" parent="menu_sipuuh_root" action="action_sipuuh_import_wizard" sequence="5"/>
+
+  <!-- Wizard Form -->
+  <record id="view_sipuuh_import_wizard_form" model="ir.ui.view">
+    <field name="name">sipuuh.import.wizard.form</field>
+    <field name="model">sipuuh.import.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Import Sipuuh Data" create="false" edit="false">
+        <group>
+          <field name="data_file" filename="filename"/>
+          <field name="filename" readonly="1"/>
+           <label for="data_file" string="Upload a .xlsx file with a header row matching the expected column names."/>
+        </group>
+        <footer>
+          <button name="action_import" type="object" string="Import" class="btn-primary"/>
+          <button string="Cancel" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_open_sipuuh_import_from_data" model="ir.actions.act_window">
+    <field name="name">Import</field>
+    <field name="res_model">sipuuh.import.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+    <field name="context">{}</field>
+  </record>
+
+  <!-- <record id="sipuuh_data_tree_inherit_import_button" model="ir.ui.view">
+    <field name="name">sipuuh.data.tree.import.button</field>
+    <field name="model">sipuuh.data</field>
+    <field name="inherit_id" ref="base.view_partner_tree"/>
+    <field name="arch" type="xml">
+      <xpath expr="//tree" position="button">
+        <button type="action"
+                name="%(action_open_sipuuh_import_from_data)d"
+                string="Import XLSX"
+                class="oe_highlight"/>
+      </xpath>
+    </field>
+  </record> -->
+
+</odoo>

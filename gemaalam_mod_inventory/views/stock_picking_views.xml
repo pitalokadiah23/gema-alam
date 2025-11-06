@@ -15,6 +15,31 @@
         </field>
     </record>
 
+    <record id="gemaalam_stock_picking_form_view_inherit_gemaalam_itr_in_out" model="ir.ui.view">
+        <field name="name">gemaalam.stock.picking.form.view.inherit.gemaalam.itr.in.out</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+
+        <xpath expr="//notebook" position="before">
+            <group name = 'group_header_picking_custom' col="3">
+                <group name='group_body_custom_picking1'>
+                </group>
+                <group name='group_body_custom_picking2'>
+                </group>
+                <group name='group_body_custom_picking3'>
+                    <!-- Add your custom fields here -->
+                    <field name="delivery_order_fields"/>
+                    <field name="fields_air_waybill"/>
+                    <field name="fields_courier_vendors"/>
+                </group>
+            </group>
+        </xpath>
+
+        </field>
+    </record>
+
+
     <record id="view_picking_form_inherit" model="ir.ui.view">
         <field name="name">stock.picking.form.inherit</field>
         <field name="model">stock.picking</field>

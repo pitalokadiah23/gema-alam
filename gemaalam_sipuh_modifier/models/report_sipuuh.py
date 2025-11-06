@@ -250,62 +250,70 @@ class reportModelViewSipuuh(models.TransientModel):
 
 
     def _collect_buckets(self):
-        """Return (company, awal, akhir) buckets; only kode_skshhk empty."""
+        """
+        Return (company, awal, akhir) per the rules:
+        - Saldo Awal: count ALL rows with date < date_from (ignore kode_skshhk).
+        - Saldo Akhir: count ONLY rows with empty kode_skshhk and date <= date_to.
+        Grouped by kelompok_jenis into: meranti / rimba / bangkirai.
+        """
         self.ensure_one()
+
         comp = (self.perusahaan_id or '').strip()
+        # Work in user's TZ, then take the date component
         dfrom = fields.Datetime.context_timestamp(self, self.date_from).date()
         dto   = fields.Datetime.context_timestamp(self, self.date_to).date()
 
         Rec = self.env['sipuuh.data'].sudo()
-        rows = Rec.search([
-            ('perusahaan', '=', comp),
-            '|', ('kode_skshhk', '=', False), ('kode_skshhk', '=', ''),
-        ])
+        # IMPORTANT: DO NOT filter kode_skshhk here; we need all rows for Saldo Awal.
+        rows = Rec.search([('perusahaan', '=', comp)])
 
-        def empty():
+        def empty_bucket():
             return {
                 'meranti':   {'batang': 0, 'vol': 0.0},
                 'rimba':     {'batang': 0, 'vol': 0.0},
                 'bangkirai': {'batang': 0, 'vol': 0.0},
             }
 
-        awal, akhir = empty(), empty()
-
-        def parse_any_date(s):
-            if not s or not isinstance(s, str): return None
-            for fmt in ("%Y-%m-%d","%d-%m-%Y","%d/%m/%Y","%Y/%m/%d","%m/%d/%Y","%m-%d-%Y"):
-                try: return datetime.strptime(s.strip(), fmt).date()
-                except Exception: pass
-            return None
-
-        def get_date(rec):
-            # use loading date; fallback to LHP date
-            return parse_any_date(rec.tanggal_loading) or parse_any_date(rec.tanggal_lhp)
+        awal  = empty_bucket()
+        akhir = empty_bucket()
 
         def key_kelompok(name):
-            s = (name or '').lower()
-            if 'meranti' in s:   return 'meranti'
-            if 'rimba' in s:     return 'rimba'
-            if 'bangkirai' in s or 'bankirai' in s: return 'bangkirai'
+            s = (name or '').strip().lower()
+            if 'meranti' in s:
+                return 'meranti'
+            if 'rimba' in s:
+                return 'rimba'
+            if 'bangkirai' in s or 'bankirai' in s:
+                return 'bangkirai'
             return None
 
+        def is_empty_skshhk(val):
+            # consider None, "", "   " as empty
+            return not val or not str(val).strip()
+
         for r in rows:
-            dt = get_date(r)
+            # Prefer tanggal_loading, else tanggal_lhp (both Char in your model)
+            dt = self._date_of_rec(r)
             if not dt:
                 continue
-            k = key_kelompok(r.kelompok_jenis)
+
+            k = key_kelompok(getattr(r, 'kelompok_jenis', None))
             if not k:
                 continue
-            vol = float(r.diameter_volume or 0.0)
+
+            vol = float(getattr(r, 'diameter_volume', 0.0) or 0.0)
+
+            # ---- Saldo Awal: ALL rows before start date (no skshhk filter)
             if dt < dfrom:
                 awal[k]['batang'] += 1
                 awal[k]['vol']    += vol
-            if dt <= dto:
+
+            # ---- Saldo Akhir: ONLY rows without SKSHHK up to end date
+            if dt <= dto and is_empty_skshhk(getattr(r, 'kode_skshhk', None)):
                 akhir[k]['batang'] += 1
                 akhir[k]['vol']    += vol
 
         return comp, awal, akhir
-
     def _get_rekap_context(self):
         comp, awal, akhir = self._collect_buckets()
         total_awal  = awal['meranti']['vol'] + awal['rimba']['vol'] + awal['bangkirai']['vol']

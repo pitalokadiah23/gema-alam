@@ -29,6 +29,7 @@
         'views/sipuuh.xml',
         'views/pdf_sipuuh.xml',
         'views/sipuuh_export_wizard.xml',
+        'views/import_data.xml',
     ],
     'qweb': [
     ],

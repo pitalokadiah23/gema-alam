@@ -14,7 +14,9 @@ class AccountMoveLine(models.Model):
         store=True,
         readonly=True,  
     )
-    diameter_volume = fields.Char(string="Volume (m3)", copy=True)
+    diameter_volume = fields.Char(copy=True)
+    volume_invoice = fields.Float(string="Volume (M3)")
+    quantity_invoice = fields.Float(string="Quantity")
     @api.depends("move_id.write_date", "product_id")
     def _compute_extra_line_details(self):
         for line in self:
@@ -26,3 +28,25 @@ class AccountMoveLine(models.Model):
                 if sm_line:
                     details = sm_line[0].extra_line_details
             line.extra_line_details = details
+
+    # --- What you actually need ---
+    @api.onchange("volume_invoice")
+    def _onchange_volume_invoice_set_qty(self):
+        for line in self:
+            if getattr(line, 'display_type', False):
+                continue
+            line.quantity = line.volume_invoice or 0.0
+
+    # Keep server-side in sync too (imported data, RPC writes, etc.)
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if 'volume_invoice' in vals and 'quantity' not in vals:
+                vals['quantity'] = vals['volume_invoice'] or 0.0
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if 'volume_invoice' in vals and 'quantity' not in vals:
+            vals = dict(vals)  # avoid mutating original
+            vals['quantity'] = vals['volume_invoice'] or 0.0
+        return super().write(vals)

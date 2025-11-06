@@ -34,6 +34,7 @@
         'views/internal_transfer.xml',
         'views/account_move.xml',
         'views/modifier_report_invoices.xml',
+        'views/stock_report.xml',
     ],
     'qweb': [
     ],

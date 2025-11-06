@@ -12,6 +12,16 @@
       </td>
     </xpath>
 
+    <!-- Remove the 'Description:' cell -->
+    <xpath expr="//table//tr/td[b[normalize-space()='Description:']]" position="replace">
+      <t/>
+    </xpath>
+
+    <!-- Remove the 'SO/PO' cell (the one that shows invoice_origin) -->
+    <xpath expr="//table//tr/td[.//span[@t-field='o.invoice_origin']]" position="replace">
+      <t/>
+    </xpath>
+
 
   </template>
 

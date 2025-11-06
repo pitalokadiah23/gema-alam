@@ -94,18 +94,6 @@
             <!-- IMPORTANT: your model method must have filled o.report_table with complete inline-styled HTML -->
             <t t-raw="o.report_table"/>
 
-            <!-- Optional sign area -->
-            <div style="margin-top:20px; font-size:12px; display:flex; justify-content:space-between;">
-                <div style="width:30%; text-align:center;">
-                <div>Dibuat Oleh,</div><div style="height:50px;"></div><div>(__________________)</div>
-                </div>
-                <div style="width:30%; text-align:center;">
-                <div>Diperiksa Oleh,</div><div style="height:50px;"></div><div>(__________________)</div>
-                </div>
-                <div style="width:30%; text-align:center;">
-                <div>Diketahui Oleh,</div><div style="height:50px;"></div><div>(__________________)</div>
-                </div>
-            </div>
             </div>
         </div>
         </t>

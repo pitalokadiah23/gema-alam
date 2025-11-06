@@ -17,22 +17,42 @@
         </template> -->
         <template id="templates_company_details_inherit"
             inherit_id="general_template.templates_company_details">
-            <xpath expr="//span[@t-esc='o.remarks']" position="replace">
-                <span t-esc="o.remarks_user" />
-                <br></br>
+                <xpath expr="//span[@t-esc='o.remarks']" position="replace">
+                    <!-- Define the set of invoice/bill move types -->
+                    <t t-set="is_inv_or_bill"
+                        t-value="o.move_type in ['out_invoice','out_refund','out_receipt','in_invoice','in_refund','in_receipt']"/>
+
+                    <!-- For invoices/bills: show remarks_user (fallback to remarks) + extra fields -->
+                    <t t-if="is_inv_or_bill">
+                        <span t-esc="o.remarks_user or o.remarks"/>
+                        <br/>
+
+                        <t t-if="o.fields_vessel_name">
+                        <strong>Vessel Name: </strong>
+                        <span t-field="o.fields_vessel_name"/>
+                        <br/>
+                        </t>
+
+                        <t t-if="o.fields_port_of_discharge">
+                        <strong>Port of Discharge: </strong>
+                        <span t-field="o.fields_port_of_discharge"/>
+                        <br/>
+                        </t>
+                    </t>
+                </xpath>
+        </template>
+        <template id="templates_company_details_remove_mobile_bank_remarks"
+                    inherit_id="general_template.templates_company_details"
+                    priority="50">
+
+            <!-- Remove Mobile block -->
+            <xpath expr="//t[@t-if='o.company_id.partner_id.mobile']" position="replace">
+            <t/>
             </xpath>
 
-            <xpath expr="//div" position="inside">
-                <t t-if="o.fields_vessel_name">
-                    <strong>Vessel Name: </strong>
-                    <span t-field="o.fields_vessel_name" />
-                    <br />
-                </t>
-                <t t-if="o.fields_port_of_discharge">
-                    <strong>Port of Discharge: </strong>
-                    <span t-field="o.fields_port_of_discharge" />
-                    <br />
-                </t>
+            <!-- Remove Bank block -->
+            <xpath expr="//t[@t-if='o.company_id.is_show_bank_details']" position="replace">
+            <t/>
             </xpath>
         </template>
 
@@ -98,7 +118,19 @@
                 </td>
             </xpath>
 
-
+            <xpath expr="//t[@t-foreach='o.invoice_line_ids']//td[span[@t-field='l.quantity']]"
+                position="replace">
+            <td class="text-right"
+                t-att-style="'padding:5px 10px; border:0.5px solid #ccc !important; border-right:0px solid #ccc !important; '">
+                <!-- If it's a customer doc, show volume_invoice; otherwise keep quantity -->
+                <t t-if="o.move_type in ('out_invoice','out_refund','out_receipt')">
+                <span t-field="l.volume_invoice"/>
+                </t>
+                <t t-else="">
+                <span t-field="l.quantity"/>
+                </t>
+            </td>
+            </xpath>
             <xpath
                 expr="//t[@t-name='general_template.report_invoice_order_lines']//t[@t-if='o.company_id.is_shipped_to and o.sale_order_ids and not o.sale_order_ids[0].is_single_warehouse']//td[@t-att-colspan='6']"
                 position="attributes">
@@ -129,15 +161,40 @@
                     width="20%">Volume (m3)</td>
             </xpath>
 
-            <xpath
-                expr="//t[@t-name='general_template.report_invoice_order_lines']//t[not(@t-if) or @t-else='']//tbody//tr//td[span[@t-field='l.price_tax' or contains(@t-field, 'price_tax')]]"
+            <xpath expr="//t[@t-name='general_template.report_invoice_order_lines']//tbody//tr//td[span[@t-field='l.price_tax'] or span[contains(@t-field, 'price_tax')]]"
                 position="replace">
                 <td class="text-right"
                     t-att-style="'padding:5px 10px; border:0.5px solid #ccc !important; border-right:0px solid #ccc !important;'">
-                    <span t-field="l.diameter_volume" />
+                    <t t-if="o.move_type in ('out_invoice','out_refund','out_receipt')">
+                    <span t-field="l.volume_invoice"/>
+                    </t>
+                    <t t-else="">
+                    <!-- fallback for vendor bills etc. -->
+                    <span t-field="l.diameter_volume"/>
+                    <!-- or put the original field here, e.g.:
+                    <span t-field="l.price_tax"/>
+                    -->
+                    </t>
                 </td>
             </xpath>
 
+
+            <!-- Remove serial number (Sr.) for sale_order_ids table -->
+            <xpath expr="//t[@t-foreach='o.sale_order_ids[0].order_line']//span[@t-esc='l_index+1']"
+                position="replace">
+            <span/>
+            </xpath>
+
+            <!-- Remove serial number (Sr.) for invoice_line_ids table -->
+            <xpath expr="//t[@t-foreach='o.invoice_line_ids']//span[@t-esc='l_index+1']"
+                position="replace">
+            <span/>
+            </xpath>
+
+        <!-- Replace every <span t-esc="l_index+1"/> with a single non-breaking space -->
+            <xpath expr="//span[@t-esc='l_index+1']" position="replace">
+                <span></span>
+            </xpath>
             <xpath
                 expr="//t[@t-name='general_template.report_invoice_order_lines']//t[not(@t-if) or @t-else='']//td[@t-att-colspan='6']"
                 position="attributes">

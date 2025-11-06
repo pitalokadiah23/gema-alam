@@ -1,0 +1,71 @@
+<odoo>
+  <template id="report_detailed_operations_inherit"
+            inherit_id="equip3_inventory_operation.report_detailed_operations"
+            priority="30">
+
+    <!-- 1) Remove the Weight cell in the header table -->
+    <xpath expr="//table//td[@t-if='o._check_delivery_installed()']" position="replace"/>
+
+    <!-- 2) Add new fields (cells) right AFTER the Scheduled Date cell -->
+    <xpath expr="//table//td[@name='td_sched_date_h']" position="after">
+      <!-- Source Document -->
+      <td t-attf-style="padding:5px 15px; font-weight:bold;">
+        <strong><span class="text-left">Source Document</span></strong>
+        <br/>
+        <span t-field="o.origin"/>
+      </td>
+      <td t-attf-style="padding:5px 15px; font-weight:bold;">
+        <strong><span class="text-left">Delivery Order Vendor</span></strong>
+        <br/>
+        <span t-field="o.delivery_order_fields"/>
+      </td>
+      <td t-attf-style="padding:5px 15px; font-weight:bold;">
+        <strong><span class="text-left">Air Way Bill</span></strong>
+        <br/>
+        <span t-field="o.fields_air_waybill"/>
+      </td>
+      <td t-attf-style="padding:5px 15px; font-weight:bold;">
+        <strong><span class="text-left">Courier</span></strong>
+        <br/>
+        <span t-field="o.fields_courier_vendors"/>
+      </td>
+    </xpath>
+
+     <xpath expr="//div[@name='right_box']/.." position="replace"/>
+
+    <!-- 3) Remove 'Package' column in table header -->
+    <xpath expr="//th[@name='th_package']" position="replace"/>
+
+    <!-- 4) Remove 'Package' column in table body rows -->
+    <xpath expr="//tbody//span[@t-field='ml.result_package_id']/.." position="replace"/>
+
+
+    <!-- Replace the old signature area with our 2-up lines -->
+    <xpath expr="//div[@align='right']" position="replace">
+      <table style="width:100%; table-layout:fixed; margin-top:24px; border-collapse:collapse;">
+        <tr>
+          <!-- Left: PEMBUAT -->
+          <td style="width:50%; padding:10px; vertical-align:top; text-align:center;">
+            <div style="font-weight:bold; color:#000; margin-bottom:6px;">PEMBUAT</div>
+            <div style="height:80px;">
+              <div style="color:#000;">TTD</div>
+              <!-- shorter line + gap above it -->
+              <div style="width:60%; height:0; border-top:1.5px solid #000; margin:50px auto 0;"></div>
+            </div>
+          </td>
+
+          <!-- Right: PENERIMA -->
+          <td style="width:50%; padding:10px; vertical-align:top; text-align:center;">
+            <div style="font-weight:bold; color:#000; margin-bottom:6px;">PENERIMA</div>
+            <div style="height:80px;">
+              <div style="color:#000;">TTD</div>
+              <!-- shorter line + gap above it -->
+              <div style="width:60%; height:0; border-top:1.5px solid #000; margin:50px auto 0;"></div>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </xpath>
+
+  </template>
+</odoo>
