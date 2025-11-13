@@ -647,6 +647,7 @@ odoo.define('gemaalam_mod_accounting.financial_reports_custom', function (requir
                     comparison : datas.filters.comparison,
                     ytd_new : datas.ytd_new,
                 }));
+
                 var compressedData = LZString.compressToUTF16(JSON.stringify(datas));
                 sessionStorage.setItem('data_bs_pnl', compressedData);                
 
