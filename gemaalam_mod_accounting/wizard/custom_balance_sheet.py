@@ -299,51 +299,53 @@ class BalanceSheetView(models.TransientModel):
                 numb_comp = data['comparison'] + 1
                 for numb_comp in range(0,data['comparison'] + 1):
                     if numb_comp > 0:
-                        if len(list_data_branch) == numb_comp:
-                            continue
-                        if not list_data_branch:
-                            if data.get('previous'):
-                                get_filter_date = self._get_dates_previous_period(data, data.get('comp_detail'))
-                            else:
-                                if data.get('comp_detail') == 'custom_comp':
+                        if list_data_branch:
+                            if len(list_data_branch) == numb_comp:
+                                continue
+                            if not list_data_branch:
+                                if data.get('previous'):
                                     get_filter_date = self._get_dates_previous_period(data, data.get('comp_detail'))
                                 else:
-                                    get_filter_date = self._get_dates_previous_year(data, data.get('comp_detail'))
-                        date_comp = fields.Date.from_string(get_filter_date['date_from'])
-                        if list_data_branch:
-                            data.update({'branch_ids_comparison' : list_data_branch[numb_comp]})
+                                    if data.get('comp_detail') == 'custom_comp':
+                                        get_filter_date = self._get_dates_previous_period(data, data.get('comp_detail'))
+                                    else:
+                                        get_filter_date = self._get_dates_previous_year(data, data.get('comp_detail'))
+                            date_comp = fields.Date.from_string(get_filter_date['date_from'])
+                            if list_data_branch:
+                                data.update({'branch_ids_comparison' : list_data_branch[numb_comp]})
 
                         # 2
-                        if len(list_data_analytic_tag) == numb_comp:
-                            continue
-                        if not list_data_analytic_tag:
-                            if data.get('previous'):
-                                get_filter_date = self._get_dates_previous_period(data, data.get('comp_detail'))
-                            else:
-                                if data.get('comp_detail') == 'custom_comp':
+                        if list_data_analytic_tag:
+                            if len(list_data_analytic_tag) == numb_comp:
+                                continue
+                            if not list_data_analytic_tag:
+                                if data.get('previous'):
                                     get_filter_date = self._get_dates_previous_period(data, data.get('comp_detail'))
                                 else:
-                                    get_filter_date = self._get_dates_previous_year(data, data.get('comp_detail'))
-                        date_comp = fields.Date.from_string(get_filter_date['date_from'])
-                        if list_data_analytic_tag:
-                            data.update({'analytic_groups_comparison': list_data_analytic_tag[numb_comp]})
-                        
-                        data.update({
-                                    'date_from': False if 'Balance Sheet' in tag else fields.Date.from_string(get_filter_date['date_from']),
-                                    'date_to': data.get('date_to') if data.get('opening_balance_comparasion') else fields.Date.from_string(get_filter_date['date_to']),
-                                    })
-                        filters.update({
+                                    if data.get('comp_detail') == 'custom_comp':
+                                        get_filter_date = self._get_dates_previous_period(data, data.get('comp_detail'))
+                                    else:
+                                        get_filter_date = self._get_dates_previous_year(data, data.get('comp_detail'))
+                            date_comp = fields.Date.from_string(get_filter_date['date_from'])
+                            if list_data_analytic_tag:
+                                data.update({'analytic_groups_comparison': list_data_analytic_tag[numb_comp]})
+                            
+                            data.update({
                                         'date_from': False if 'Balance Sheet' in tag else fields.Date.from_string(get_filter_date['date_from']),
                                         'date_to': data.get('date_to') if data.get('opening_balance_comparasion') else fields.Date.from_string(get_filter_date['date_to']),
-                                    })
-
-                        if data.get('current_period') or data.get('opening_balance_comparasion'):
-                            get_filter_date['string'] = 'Initial Balance'
-                            data.update({
-                                         'date_from': False, 
-                                         'init_balance': True if data.get('opening_balance_comparasion') else False
                                         })
-                            filters.update({'date_from': False})                            
+                            filters.update({
+                                            'date_from': False if 'Balance Sheet' in tag else fields.Date.from_string(get_filter_date['date_from']),
+                                            'date_to': data.get('date_to') if data.get('opening_balance_comparasion') else fields.Date.from_string(get_filter_date['date_to']),
+                                        })
+
+                            if data.get('current_period') or data.get('opening_balance_comparasion'):
+                                get_filter_date['string'] = 'Initial Balance'
+                                data.update({
+                                             'date_from': False, 
+                                             'init_balance': True if data.get('opening_balance_comparasion') else False
+                                            })
+                                filters.update({'date_from': False})                            
                     else:
                         if list_data_branch:
                             data.update({'branch_ids_comparison' : list_data_branch[numb_comp]})
@@ -363,13 +365,23 @@ class BalanceSheetView(models.TransientModel):
                                         'date_to': fields.Date.from_string(get_filter_date['date_to']),
                                     })
 
-                    string_name_report = filters['branch_ids_comparison'][numb_comp] + ' ' + get_filter_date['string'] if list_data_branch else get_filter_date['string']
+                    # THIS IS FOR GENERATE NAME
+                    if list_data_branch:
+                        string_name_report = (
+                            filters['branch_ids_comparison'][numb_comp] + ' ' + get_filter_date['string']
+                        )
+                    elif list_data_analytic_tag:
+                        string_name_report = (
+                            filters['analytic_groups_comparison'][numb_comp] + ' ' + get_filter_date['string']
+                        )
+                    else:
+                        string_name_report = get_filter_date['string']
 
-                    # 4
-                    string_name_report = filters['analytic_groups_comparison'][numb_comp] + ' ' + get_filter_date['string'] if list_data_analytic_tag else get_filter_date['string']
 
+                    # HINT 1
                     d_report = self.rec_report(string_name_report, company_id, data, filters, tag, kw, is_period_value=is_period_value)
                     
+
                     if 'Balance Sheet' in tag:
                         if data.get('comp_detail') == 'today':
                             data.update({'date_from': fields.Date.from_string(get_filter_date['date_to']),
@@ -447,6 +459,7 @@ class BalanceSheetView(models.TransientModel):
                             continue
                         x['rprt_lines'][0]['comparison_percentage'] = percentage_difference
                         datareport['lines'].append(x)
+
             if len(comp_vals_rep) > 0:
                 for dump_lines in datareport['lines']:
                     cek_dump_lines = list(filter(lambda y: y['number_id'] == dump_lines['number_id'], comp_vals_rep))
@@ -844,7 +857,6 @@ class BalanceSheetView(models.TransientModel):
         parent_list = list(set(parent_list))
         final_report_lines = []
 
-        
         for rec in report_lines_move:
             if rec['report_type'] != 'accounts':
                 if rec['r_id'] in parent_list:
@@ -1118,7 +1130,6 @@ class BalanceSheetView(models.TransientModel):
                 vals.update({'analytic_groups_comparison': [(5,)]})
         return super(BalanceSheetView, self).write(vals)
 
-
     @api.model
     def _get_accounts(self, accounts, init_balance, display_account, data, company_id=False, is_period_value=False):
         if company_id == False:
@@ -1186,22 +1197,20 @@ class BalanceSheetView(models.TransientModel):
                              LEFT JOIN account_analytic_group as anlgroup ON (anldis.analytic_group_id = anlgroup.id) 
                              LEFT JOIN account_analytic_account as anlacc ON  (anldis.account_id = anlacc.id)'''
 
-            if data.get('analytic_groups_comparison'):
-                    analytic_groups_comparison_ids = data.get('analytic_groups_comparison').ids
-                    if analytic_groups_comparison_ids:
-                        filters += ' AND anltag.id IN %s' % str(tuple(analytic_groups_comparison_ids) + tuple([0]))
-
-            if data['analytic_ids'] or data['analytic_tag_ids'] or data['analytic_group_ids']:
+            if data['analytic_ids'] or data['analytic_tag_ids'] or data['analytic_group_ids'] or data['analytic_groups_comparison']:
                 sql += ''' COALESCE(SUM((anldis.percentage/100) * l.debit),0) AS debit, 
                            COALESCE(SUM((anldis.percentage/100) * l.credit),0) AS credit, 
                            (COALESCE(SUM((anldis.percentage/100) * l.debit),0) - COALESCE(SUM((anldis.percentage/100) * l.credit),0)) AS balance '''
-                
                 
                 if data['consolidate'] != 'on':
                     if data['analytic_ids']:
                         filters += ' AND anlacc.id IN %s' % str(tuple(data.get('analytic_ids').ids) + tuple([0]))
                     if data['analytic_tag_ids']:
                         filters += ' AND anltag.id IN %s' % str(tuple(data.get('analytic_tag_ids').ids) + tuple([0]))
+                    if data.get('analytic_groups_comparison'):
+                        analytic_groups_comparison_ids = data.get('analytic_groups_comparison').ids
+                        if analytic_groups_comparison_ids:
+                            filters += ' AND anltag.id IN %s' % str(tuple(analytic_groups_comparison_ids) + tuple([0]))
 
             else:
                 sql += ''' COALESCE(SUM(l.debit),0) AS debit, 
@@ -1404,12 +1413,8 @@ class BalanceSheetView(models.TransientModel):
                         tmp_res['new_code'] = True
                         result.append(tmp_res)
                 i += 1
+
         return result
-
-
-
-
-
 
     def _compute_account_balance_ytd(self, accounts):
         """Compute YTD balance for the provided accounts (from Jan 1 to yesterday)."""
@@ -1727,8 +1732,6 @@ class BalanceSheetView(models.TransientModel):
                 lines += sorted(sub_lines,key=lambda sub_line: sub_line['name'])
         return lines
 
-    
-
     @api.model
     def _get_report_values(self, data, company_id, is_period_value=False):
         docs = data['model']
@@ -1933,9 +1936,6 @@ class BalanceSheetView(models.TransientModel):
                         'debit_balance': debit_balance,
                         'Accounts': final_account_res,
                         'total_all': total_all,
-                     }            
+                     }
+
         return res_result
-
-
-
-    
