@@ -1,4 +1,22 @@
 <odoo>
+    <record id="view_fields_extra_bill_tree" model="ir.ui.view">
+        <field name="name">fields.extra.bill.tree</field>
+        <field name="model">account.move</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" create="0">
+                <field name="name"/>
+                <field name="invoice_date_due"/>
+                <field name="activity_ids"/>
+                <field name="company_id"/>
+                <field name="amount_untaxed" string="Tax Excluded" widget="monetary"/>
+                <field name="amount_total" string="Total" widget="monetary"/>
+                <field name="state" widget="badge"/>
+                <field name="payment_state" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+
     <record id="gemaalam_internal_transfer_form_view_inherit_gemaalam" model="ir.ui.view">
         <field name="name">gemaalam.internal.transfer.form.view.inherit.gemaalam</field>
         <field name="model">internal.transfer</field>
@@ -10,9 +28,7 @@
             </field>
             <xpath expr="//notebook" position="inside">
                 <page string="Bill">
-                    <group>
-                        <field name="fields_extra_bill" context="{'default_move_type': 'in_invoice'}"/>
-                    </group>
+                    <field name="fields_extra_bill" no_label="1" context="{'default_move_type': 'in_invoice', 'tree_view_ref': 'gemaalam_mod_inventory.view_fields_extra_bill_tree'}" widget="one2many_list"/>
                 </page>
             </xpath>
         </field>
