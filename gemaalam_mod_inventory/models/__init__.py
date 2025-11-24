@@ -1,1 +1,1 @@
-from . import template_product,receiving_notes,internal_transfer
+from . import template_product,receiving_notes,internal_transfer,stock_quant
