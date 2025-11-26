@@ -12,7 +12,7 @@
     'website': "http://www.yourcompany.com",
 
     'category': 'Uncategorized',
-    'version': '0.3',
+    'version': '0.4',
 
     'depends': [
         'purchase',
@@ -24,6 +24,7 @@
         'equip3_general_features',
         'equip3_inventory_masterdata',
         'equip3_inventory_operation',
+        'equip3_inventory_reports',
         'equip3_accounting_masterdata',
         'equip3_accounting_salepurchase_operation',
         ],
@@ -35,6 +36,7 @@
         'views/account_move.xml',
         'views/modifier_report_invoices.xml',
         'views/stock_report.xml',
+        'views/inventory_action_report_inherit.xml'
     ],
     'qweb': [
     ],

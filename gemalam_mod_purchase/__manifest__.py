@@ -12,7 +12,7 @@
     'website': "http://www.yourcompany.com",
 
     'category': 'Uncategorized',
-    'version': '0.1',
+    'version': '0.2',
 
     'depends': [
         'base',
@@ -21,6 +21,7 @@
         'equip3_purchase_masterdata',
         'equip3_purchase_operation',
         'equip3_purchase_other_operation',
+        'equip3_purchase_report',
         'purchase_request',
         'equip3_purchase_asset',
         'maintenance',
@@ -32,6 +33,7 @@
         'views/purchase_request.xml',
         'views/purchase_order_report_modifier.xml',
         'views/res_company.xml',
+        'views/purchase_report.xml'
     ],
     'qweb': [
     ],

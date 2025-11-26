@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="equip3_inventory_reports.action_operation_analysis_inventory" model="ir.actions.act_window">
+        <field name="view_mode">tree,pivot</field>
+    </record>
+
+    <record id="stock.stock_move_action" model="ir.actions.act_window">
+        <field name="context">{}</field>
+    </record>
+
+    <record id="stock.stock_move_line_action" model="ir.actions.act_window">
+        <field name="context">{}</field>
+    </record>
+
+    <record id="equip3_inventory_reports.action_inventory_adjustment_report" model="ir.actions.act_window">
+        <field name="view_mode">tree,pivot,graph</field>
+    </record>
+</odoo>
