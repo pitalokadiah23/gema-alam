@@ -12,7 +12,8 @@ from babel.dates import get_quarter_names
 import datetime
 import re, copy
 from collections import defaultdict
-
+import logging
+_logger = logging.getLogger(__name__)   
 try:
     from odoo.tools.misc import xlsxwriter
 except ImportError:
@@ -1419,14 +1420,16 @@ class BalanceSheetView(models.TransientModel):
         return result
 
     def _compute_account_balance_ytd(self, accounts):
-        """Compute YTD balance for the provided accounts (from Jan 1 to yesterday)."""
-
+        """Compute YTD balance for the provided accounts."""
+        
+        # mapping Standard (Dipakai jika tidak ada filter analytic)
         mapp = {
             'balance': "COALESCE(SUM(account_move_line.debit), 0) - COALESCE(SUM(account_move_line.credit), 0) as balance",
             'debit': "COALESCE(SUM(account_move_line.debit), 0) as debit",
             'credit': "COALESCE(SUM(account_move_line.credit), 0) as credit",
         }
 
+        # Mapping Analytic (HANYA dipakai jika ada filter analytic AKTIF)
         mapp_analytic = {
             'balance': (
                 "COALESCE(SUM((anldis.percentage/100) * account_move_line.debit),0) - "
@@ -1437,7 +1440,19 @@ class BalanceSheetView(models.TransientModel):
         }
 
         ctx = self.env.context
-        if 'analytic_ids' in ctx or 'analytic_tag_ids' in ctx or 'analytic_group_ids' in ctx or 'analytic_groups_comparison' in ctx:
+        
+        # ==============================================================================
+        # FIX LOGICCC!!!: Gunakan .get() untuk mengecek nilai (Truthiness), bukan keberadaan key
+        # masalah sebelumnya: ctx['analytic_ids'] = False dianggap True oleh 'in ctx'
+        # ==============================================================================
+        use_analytic_formula = (
+            ctx.get('analytic_ids') or 
+            ctx.get('analytic_tag_ids') or 
+            ctx.get('analytic_group_ids') or 
+            ctx.get('analytic_groups_comparison')
+        )
+
+        if use_analytic_formula:
             mapping = mapp_analytic
             join_analytic = (
                 " LEFT JOIN account_analytic_tag_account_move_line_rel as anltagrel "
@@ -1464,25 +1479,35 @@ class BalanceSheetView(models.TransientModel):
         tables, where_clause, where_params = self.env['account.move.line']._query_get()
         tables = tables.replace('"', '') if tables else "account_move_line"
 
+        # FIX BRANCH REGEX (just in case)
+        if 'branch_id' in where_clause:
+            clean_in_pattern = r'"account_move_line__move_id"\."branch_id" in \(%s(?:,%s)*\)'
+            where_clause = re.sub(clean_in_pattern, ' 1=1 ', where_clause)
+            clean_null_pattern = r'"account_move_line__move_id"\."branch_id" IS NULL'
+            where_clause = re.sub(clean_null_pattern, ' 1=1 ', where_clause)
+            final_count = where_clause.count('%s')
+            where_params = where_params[:final_count]
+
         wheres = [where_clause.strip()] if where_clause.strip() else []
         filters = " AND ".join(wheres)
-        filters = filters.replace('account_move_line__move_id', 'am')  # FIX: alias
+        filters = filters.replace('account_move_line__move_id', 'am')
 
         ytd_date_to = date.today()
         ytd_date_from = date(ytd_date_to.year, 1, 1)
 
-        where_params[0] = ytd_date_to.strftime('%Y-%m-%d')   # date_to
-        where_params[1] = ytd_date_from.strftime('%Y-%m-%d') # date_from
+        if len(where_params) >= 2:
+            where_params[0] = ytd_date_to.strftime('%Y-%m-%d')
+            where_params[1] = ytd_date_from.strftime('%Y-%m-%d')
 
         # Additional filters from context
         if 'all_account' in ctx and ctx['all_account'] == 'off':
-            if 'analytic_groups_comparison' in ctx:
-                if ctx['analytic_groups_comparison']:
-                    filters += ' AND anltag.id IN %s ' % str(tuple(ctx['analytic_groups_comparison'].ids) + tuple([0]))
-            if 'analytic_ids' in ctx and ctx['analytic_ids']:
+            if ctx.get('analytic_groups_comparison'):
+                filters += ' AND anltag.id IN %s ' % str(tuple(ctx['analytic_groups_comparison'].ids) + tuple([0]))
+            if ctx.get('analytic_ids'):
                 filters += ' AND anlacc.id IN %s ' % str(tuple(ctx['analytic_ids'].ids) + (0,))
-            if 'analytic_tag_ids' in ctx and ctx['analytic_tag_ids']:
+            if ctx.get('analytic_tag_ids'):
                 filters += ' AND anltag.id IN %s ' % str(tuple(ctx['analytic_tag_ids'].ids) + (0,))
+        
         if 'consolidate' in ctx and ctx['consolidate'] == 'on':
             filters += " AND (am.is_intercompany_transaction != true or am.is_intercompany_transaction isnull) "
         if 'intercompany_transaction' in ctx and ctx['intercompany_transaction'] == 'on':
@@ -1512,15 +1537,15 @@ class BalanceSheetView(models.TransientModel):
         params = (tuple(accounts._ids),) + tuple(where_params)
 
         self.env.cr.execute(request, params)
-        for row in self.env.cr.dictfetchall():
+        query_res = self.env.cr.dictfetchall()
+
+        for row in query_res:
             res[row['id']] = row
 
         return res
 
     def _compute_account_balance(self, accounts):
-        """ compute the balance, debit
-        and credit for the provided accounts
-        """
+        """ compute the balance, debit and credit for the provided accounts """
 
         mapp = {
             'balance': "COALESCE(SUM(account_move_line.debit), 0) - COALESCE(SUM(account_move_line.credit), 0) as balance",
@@ -1537,7 +1562,18 @@ class BalanceSheetView(models.TransientModel):
         }
 
         ctx = self.env.context
-        if 'analytic_ids' in ctx or 'analytic_tag_ids' in ctx or 'analytic_group_ids' in ctx or 'analytic_groups_comparison' in ctx:
+        
+        # ==============================================================================
+        # FXING: gunakan .get() untuk check nilai True/False, bukan 'in ctx'
+        # ==============================================================================
+        use_analytic_formula = (
+            ctx.get('analytic_ids') or 
+            ctx.get('analytic_tag_ids') or 
+            ctx.get('analytic_group_ids') or 
+            ctx.get('analytic_groups_comparison')
+        )
+
+        if use_analytic_formula:
             mapping = mapp_analytic
             join_analytic =   " left join account_analytic_tag_account_move_line_rel as anltagrel ON (anltagrel.account_move_line_id = account_move_line.id) "\
                             + " left join account_analytic_tag as anltag ON (anltagrel.account_analytic_tag_id = anltag.id) "\
@@ -1551,29 +1587,33 @@ class BalanceSheetView(models.TransientModel):
         res = {}
         for account in accounts:
             res[account.id] = dict((fn, 0.0)for fn in mapping.keys())
+        
         if accounts:
             tables, where_clause, where_params = (self.env['account.move.line']._query_get())
-            tables = tables.replace(
-                '"', '') if tables else "account_move_line"
-            tables
+            # tables = tables.replace('"', '') if tables else "account_move_line"
+            
+            if 'branch_id' in where_clause:
+                clean_in_pattern = r'"account_move_line__move_id"\."branch_id" in \(%s(?:,%s)*\)'
+                where_clause = re.sub(clean_in_pattern, ' 1=1 ', where_clause)
+                clean_null_pattern = r'"account_move_line__move_id"\."branch_id" IS NULL'
+                where_clause = re.sub(clean_null_pattern, ' 1=1 ', where_clause)
+                final_count = where_clause.count('%s')
+                where_params = where_params[:final_count]
+
             wheres = [""]
             if where_clause.strip():
                 wheres.append(where_clause.strip())
             filters = " AND ".join(wheres)
             filters = filters.replace('account_move_line__move_id','am').replace('account_move_line', 'account_move_line')
-            # filters = filters.replace('account_analytic_tag_aml_rel', 'account_analytic_tag_account_move_line_rel')
+            
             if 'all_account' in ctx:
                 if ctx['all_account'] == 'off':
-                    if 'analytic_groups_comparison' in ctx:
-                        if ctx['analytic_groups_comparison']:
-                            filters += ' AND anltag.id IN %s ' % str(tuple(ctx['analytic_groups_comparison'].ids) + tuple([0]))
-                    if 'analytic_ids' in ctx:
-                        if ctx['analytic_ids']:
-                            filters += ' AND anlacc.id IN %s ' % str(tuple(ctx['analytic_ids'].ids) + tuple([0]))
-                    if 'analytic_tag_ids' in ctx:
-                        if ctx['analytic_tag_ids']:
-                            filters += ' AND anltag.id IN %s ' % str(tuple(ctx['analytic_tag_ids'].ids) + tuple([0]))                    
-                    filters = filters.replace('account_analytic_tag_aml_rel', 'account_analytic_tag_account_move_line_rel')
+                    if ctx.get('analytic_groups_comparison'):
+                        filters += ' AND anltag.id IN %s ' % str(tuple(ctx['analytic_groups_comparison'].ids) + tuple([0]))
+                    if ctx.get('analytic_ids'):
+                        filters += ' AND anlacc.id IN %s ' % str(tuple(ctx['analytic_ids'].ids) + tuple([0]))
+                    if ctx.get('analytic_tag_ids'):
+                        filters += ' AND anltag.id IN %s ' % str(tuple(ctx['analytic_tag_ids'].ids) + tuple([0]))                    
             
             if 'consolidate' in ctx:
                 if ctx['consolidate'] == 'on':
