@@ -12,7 +12,7 @@
     'website': "http://www.yourcompany.com",
 
     'category': 'Uncategorized',
-    'version': '0.5',
+    'version': '0.4',
 
     'depends': [
         'purchase',
@@ -30,7 +30,6 @@
         ],
 
     'data': [
-        'security/stock_sec.xml',
         'views/template_product.xml',
         'views/stock_picking_views.xml',
         'views/internal_transfer.xml',
