@@ -1,0 +1,17 @@
+<odoo>
+    <data>
+        <record id="gmlm_equip3_asset_fms_operation_maintenance_request_view_form_inherit_hr_inherit" model="ir.ui.view">
+            <field name="name">gmlm.equip3.asset.fms.operation.maintenance.request.view.form.inherit.hr.inherit</field>
+            <field name="model">maintenance.request</field>
+            <field name="inherit_id" ref="equip3_asset_fms_operation.maintenance_request_view_form_inherit_hr"/>
+            <field name="arch" type="xml">
+                <!-- <xpath expr="//field[@name='partner_custom_id']" position="attributes">
+                    <attribute name="string">{'invisible':[('maintenance_order_type', '!=', 'maintenance_order_internal')], 'required': [('maintenance_order_type', '=', 'maintenance_order_internal')]}</attribute>
+                </xpath> -->
+                <xpath expr="//field[@name='partner_custom_id'][2]" position="attributes">
+                    <attribute name="attrs">{'invisible':[('maintenance_order_type', '=', 'maintenance_order_external')], 'required': ['|',('maintenance_order_type', '=', 'maintenance_order_internal'),('maintenance_order_type', '=', False)]}</attribute>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

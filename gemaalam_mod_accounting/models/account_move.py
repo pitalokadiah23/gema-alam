@@ -25,6 +25,10 @@ class AccountMove(models.Model):
         return move
 
     def write(self, vals):
+        if vals.get('voucher_id'):
+            voucher_wizard_validator = self.env['account.pettycash.voucher.wizard'].search([('id','=',int(vals.get('voucher_id')))])
+            if not voucher_wizard_validator:
+                vals['voucher_id'] = False
         if vals.get('ref'):
             vals['ref'] = vals['ref'].upper()
         res = super(AccountMove, self).write(vals)

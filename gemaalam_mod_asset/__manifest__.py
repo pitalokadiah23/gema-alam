@@ -15,10 +15,13 @@
     'version': '0.1',
 
     'depends': [
+        'sale',
+        'maintenance',
         'equip3_asset_fms_operation',
         ],
 
     'data': [
+        'views/maintenance_plan.xml',
     ],
     'qweb': [
     ],
