@@ -20,6 +20,37 @@ class AccountMove(models.Model):
         string="Petty Cash Voucher",
         ondelete="set null"
     )
+    
+    @api.depends(
+        'total_ppn',
+        'total_pph',
+        'line_ids.debit',
+        'line_ids.credit',
+        'line_ids.amount_currency',
+    )
+    def _compute_amount(self):
+        super()._compute_amount()
+
+        for move in self:
+            if not move.is_invoice(include_receipts=True):
+                continue
+
+            # Total pajak custom
+            custom_tax = move.total_ppn + move.total_pph
+
+            # Inject ke amount_tax
+            move.amount_tax = custom_tax
+            move.amount_tax_signed = -custom_tax
+
+            # Recompute total
+            move.amount_total = move.amount_untaxed + custom_tax
+            move.amount_total_signed = (
+                abs(move.amount_total)
+                if move.move_type == 'entry'
+                else -move.amount_total
+            )
+
+    
     @api.onchange('bill_reference_id')
     def _onchange_is_reimburse(self):
         for record in self:
