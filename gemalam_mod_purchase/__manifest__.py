@@ -31,6 +31,7 @@
 
     'data': [
         'views/purchase_request.xml',
+        'views/purchase_request_wizard.xml',
         'views/purchase_order_report_modifier.xml',
         'views/res_company.xml',
         'views/purchase_report.xml'

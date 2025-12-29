@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit wizard view to add pr_company_id field (invisible) for domain evaluation -->
+    <record id="view_purchase_request_line_make_purchase_order_inherit" model="ir.ui.view">
+        <field name="name">purchase.request.line.make.purchase.order.inherit.gemaalam</field>
+        <field name="model">purchase.request.line.make.purchase.order</field>
+        <field name="inherit_id" ref="purchase_request.view_purchase_request_line_make_purchase_order"/>
+        <field name="arch" type="xml">
+            <!-- Add pr_company_id field before supplier_ids so it's available for domain evaluation -->
+            <xpath expr="//field[@name='supplier_ids']" position="before">
+                <field name="pr_company_id" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

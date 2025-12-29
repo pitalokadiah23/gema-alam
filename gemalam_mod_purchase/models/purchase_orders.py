@@ -5,6 +5,31 @@ from odoo import api, fields, models, _
 class PurchaseRequestLineMakePurchaseOrder(models.TransientModel):
     _inherit = "purchase.request.line.make.purchase.order"
 
+    pr_company_id = fields.Many2one(
+        'res.company',
+        string='PR Company',
+        compute='_compute_pr_company_id',
+        store=False,
+    )
+    
+    supplier_ids = fields.Many2many(
+        'res.partner',
+        string='Vendors',
+        domain="[('is_vendor', '=', True), ('state', '=', 'approved'), "
+               "'|', ('company_id', '=', False), ('company_id', '=', pr_company_id)]",
+    )
+
+    @api.depends('item_ids')
+    def _compute_pr_company_id(self):
+        for wizard in self:
+            company_id = False
+            if wizard.item_ids:
+                for item in wizard.item_ids:
+                    if item.line_id and item.line_id.request_id:
+                        company_id = item.line_id.request_id.company_id.id
+                        break
+            wizard.pr_company_id = company_id
+
     @api.model
     def _prepare_purchase_order_line(self, po, item):
         res = super(PurchaseRequestLineMakePurchaseOrder, self)._prepare_purchase_order_line(po, item)
