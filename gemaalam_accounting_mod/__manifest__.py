@@ -12,7 +12,7 @@
     'website': "http://www.yourcompany.com",
 
     'category': 'Uncategorized',
-    'version': '1.0.1',
+    'version': '1.0.2',
 
     'depends': ['equip3_accounting_pettycash', 'equip3_accounting_salepurchase_operation','equip3_accounting_reports','equip3_discount_with_tax'],
 
