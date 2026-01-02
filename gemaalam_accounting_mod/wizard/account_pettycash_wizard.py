@@ -96,12 +96,27 @@ class AccountPettycashVoucherhWizard(models.Model):
                 if record.bill_reference_id else False
             )
 
-    @api.onchange('bill_reference_id')
+    @api.onchange('bill_reference_id', 'company_id')
     def _onchange_bill_reference_id(self):
-        domain = [('move_type', '=', 'in_invoice'), ('state', '=', 'posted')]
+        self.bill_id = False
+
+        domain = [
+            ('move_type', '=', 'in_invoice'),
+            ('state', '=', 'posted'),
+            ('company_id', '=', self.company_id.id),
+        ]
+
         if self.bill_reference_id:
-            domain.append(('bill_reference_id', '=', self.bill_reference_id.id))
-        return {'domain': {'bill_id': domain}}
+            domain.append(
+                ('bill_reference_id', '=', self.bill_reference_id.id)
+            )
+
+        return {
+            'domain': {
+                'bill_id': domain
+            }
+        }
+
 
     def action_post(self):
         for record in self:

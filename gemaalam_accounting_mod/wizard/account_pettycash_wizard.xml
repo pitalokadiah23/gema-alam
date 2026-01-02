@@ -21,7 +21,15 @@
                 <field name="bill_reference_id" required="1"
                     attrs="{'readonly': [('state', '!=', 'draft')]}" />
                 <field name="bill_id"
-                    attrs="{'required': [('is_reimburse', '!=', True)], 'readonly': [('state', '!=', 'draft')]}" />
+                    context="{
+                        'allowed_company_ids': [company_id],
+                        'company_id': company_id
+                    }"
+                    attrs="{
+                        'required': [('is_reimburse', '!=', True)],
+                        'readonly': [('state', '!=', 'draft')]
+                    }"
+                />
                 <field name="is_reimburse" invisible="1" />
             </xpath>
             <xpath expr="//field[@name='ba_ca_journal_id']" position="after">
