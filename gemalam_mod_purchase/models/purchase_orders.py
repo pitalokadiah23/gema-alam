@@ -1,6 +1,19 @@
 from odoo import api, fields, models, _
+from datetime import datetime, date
+from odoo.exceptions import ValidationError, UserError
 
+class PurchaseOrder(models.Model):
+    _inherit = 'purchase.order'
 
+    @api.constrains('date_planned')
+    def _check_expected_date(self):
+        context = dict(self.env.context)
+        for record in self:
+            # bypass checking when create PO from PR
+            if not context.get('skip_check_expiry'):
+                if record.date_planned:
+                    if record.date_planned.date() < datetime.today().date():
+                        raise ValidationError("The expected date should be in the future. Please choose a valid date ahead!")
 
 class PurchaseRequestLineMakePurchaseOrder(models.TransientModel):
     _inherit = "purchase.request.line.make.purchase.order"
