@@ -30,6 +30,7 @@
         ],
 
     'data': [
+        'security/rule_material_request_line.xml',
         'views/template_product.xml',
         'views/stock_picking_views.xml',
         'views/internal_transfer.xml',
