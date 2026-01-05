@@ -4,7 +4,8 @@
             <field name="name">Material Request Line - Multi Company</field>
             <field name="model_id" ref="equip3_inventory_operation.model_material_request_line"/>
             <field name="domain_force">
-                [('company_id', 'in', company_ids)]
+                [('company_id', 'in', company_ids)],
+                ('branch_id', 'in', user.env.context.get('allowed_branch_ids', user.branch_ids.ids))
             </field>
         </record>
     </data>
