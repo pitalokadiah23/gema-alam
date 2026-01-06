@@ -18,6 +18,7 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//field[@name='ba_ca_journal_id']" position="before">
+                <field name="partner_information" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
                 <field name="bill_reference_id" required="1"
                     attrs="{'readonly': [('state', '!=', 'draft')]}" />
                 <field name="bill_id"

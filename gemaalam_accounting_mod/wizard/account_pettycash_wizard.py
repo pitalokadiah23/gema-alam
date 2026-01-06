@@ -4,6 +4,7 @@ from odoo.exceptions import ValidationError, UserError
 class AccountPettycashVoucherhWizard(models.Model):
     _inherit = 'account.pettycash.voucher.wizard'
 
+    partner_information = fields.Char(string='Partner Information')
     bill_reference_id = fields.Many2one('bill.reference', string='Reference')
     bill_id = fields.Many2one('account.move', string='Payment Reference')
     is_reimburse = fields.Boolean(string='Is Reimburse')
