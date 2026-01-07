@@ -12,7 +12,7 @@
     'website': "http://www.yourcompany.com",
 
     'category': 'Uncategorized',
-    'version': '1.0.2',
+    'version': '1.0.3',
 
     'depends': [
         'base',
@@ -34,7 +34,8 @@
         'views/asset.xml',
         'report/invoice_template.xml',
         'report/account_asset_report_views.xml',
-        'wizard/equip3_reporting_asset_wizard_view.xml'
+        'wizard/equip3_reporting_asset_wizard_view.xml',
+        'data/rule.xml',
     ],
     'qweb': [
         'static/src/xml/*.xml',
