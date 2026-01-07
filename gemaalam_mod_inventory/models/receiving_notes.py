@@ -39,38 +39,38 @@ class StockMove(models.Model):
 class StockMoveLine(models.Model):
     _inherit = 'stock.move.line'
 
-    def _action_done(self):
-        zero_lines = self.filtered(
-            lambda l: float_is_zero(
-                l.qty_done,
-                precision_rounding=l.product_uom_id.rounding
-            )
-        )
-        if zero_lines:
-            zero_lines.unlink()
+    # def _action_done(self):
+    #     zero_lines = self.filtered(
+    #         lambda l: float_is_zero(
+    #             l.qty_done,
+    #             precision_rounding=l.product_uom_id.rounding
+    #         )
+    #     )
+    #     if zero_lines:
+    #         zero_lines.unlink()
 
-        res = super()._action_done()
+    #     res = super()._action_done()
 
-        Quant = self.env['stock.quant']
+    #     Quant = self.env['stock.quant']
 
-        for ml in self.filtered(lambda x: x.qty_done > 0):
-            if ml.location_dest_id.usage != 'internal':
-                continue
-            if ml.product_id.type not in ('product', 'consu'):
-                continue
+    #     for ml in self.filtered(lambda x: x.qty_done > 0):
+    #         if ml.location_dest_id.usage != 'internal':
+    #             continue
+    #         if ml.product_id.type not in ('product', 'consu'):
+    #             continue
 
-            qty = ml.product_uom_id._compute_quantity(
-                ml.qty_done,
-                ml.product_id.uom_id
-            )
+    #         qty = ml.product_uom_id._compute_quantity(
+    #             ml.qty_done,
+    #             ml.product_id.uom_id
+    #         )
 
-            Quant._update_available_quantity(
-                ml.product_id,
-                ml.location_dest_id,
-                qty,
-                lot_id=ml.lot_id or False,
-                owner_id=ml.owner_id or False,
-                in_date=ml.date,
-            )
+    #         Quant._update_available_quantity(
+    #             ml.product_id,
+    #             ml.location_dest_id,
+    #             qty,
+    #             lot_id=ml.lot_id or False,
+    #             owner_id=ml.owner_id or False,
+    #             in_date=ml.date,
+    #         )
 
-        return res
+    #     return res
